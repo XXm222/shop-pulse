@@ -63,6 +63,16 @@
 > [!NOTE]
 > 采集器严格遵循平台合规边界：仅采集你已登录授权的自有店铺数据，不包含任何验证码破解、滑块绕过或 `.woff`/`.ttf` 字体文件逆向逻辑。
 
+## 请作者喝杯咖啡
+
+如果 **ShopPulse** 帮你的店铺省下了每天抄数和抽检客服的时间，欢迎点个 **Star ⭐**，也可以请作者喝杯咖啡，支持项目持续适配更多平台与功能：
+
+<p align="center">
+  <img src="docs/assets/alipay-coffee.jpg" width="210" alt="支付宝赞赏码 · 请作者喝杯咖啡">
+  <br>
+  <sub>打开支付宝扫一扫，请作者喝杯咖啡 ☕（完全自愿，感谢支持！）</sub>
+</p>
+
 ## 5 分钟快速上手
 
 ### 第一步：Docker 一键启动本机演示（体验 50 店模拟数据）
@@ -212,16 +222,6 @@ backend/.venv/bin/python scripts/audit_opensource.py
 ```
 
 </details>
-
-## 请作者喝杯咖啡
-
-如果 **ShopPulse** 帮你的店铺省下了每天抄数和抽检客服的时间，欢迎点个 **Star ⭐**，也可以请作者喝杯咖啡，支持项目持续适配更多平台与功能：
-
-<p align="center">
-  <img src="docs/assets/alipay-coffee.jpg" width="210" alt="支付宝赞赏码 · 请作者喝杯咖啡">
-  <br>
-  <sub>打开支付宝扫一扫，请作者喝杯咖啡 ☕（完全自愿，感谢支持！）</sub>
-</p>
 
 ## 开源许可与合作咨询
 

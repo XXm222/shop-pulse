@@ -219,3 +219,44 @@ def test_same_platform_shops_serialize_and_circuit_break_on_risk(tmp_path: Path)
     assert by_key["pdd:2"]["state"] == "风控暂停"
     assert "pdd:2" not in executed
     assert by_key["douyin:1"]["state"] == "完整"
+
+
+def test_daily_t1_batch_runs_shops_then_chats_once_per_day(tmp_path: Path):
+    from datetime import datetime
+    from unittest.mock import patch
+    from zoneinfo import ZoneInfo
+    from collector.config import ScheduleConfig
+    from collector.scheduler import CollectorEngine
+
+    cfg_path = tmp_path / "config.json"
+    save_config(
+        cfg_path,
+        CollectorConfig(
+            schedule=ScheduleConfig(start_hour=8, max_concurrency=1, shop_stagger_seconds=0),
+            shops=[ShopConfig(shop_key="pdd:1", platform="pdd", name="店1", bit_seq=1, enabled=True)],
+        ),
+    )
+    order: list[str] = []
+
+    def fake_shop(shop, day, force=False):
+        order.append(f"shop:{shop.shop_key}")
+        return {"shop_key": shop.shop_key, "state": "完整", "uploaded": True}
+
+    def fake_chat(self, shop, day, **kwargs):
+        order.append(f"chat:{shop.shop_key}")
+        return {"shop_key": shop.shop_key, "day": day, "state": "已完成", "status": "completed", "uploaded": True, "skipped": True}
+
+    eng = CollectorEngine(
+        config_path=cfg_path,
+        secrets_path=tmp_path / "secrets.local.json",
+        runtime_dir=tmp_path / "runtime",
+        shop_executor=fake_shop,
+    )
+    tz = ZoneInfo("Asia/Shanghai")
+    with patch("collector.chats.runner.ChatRunner.run_shop_chat", new=fake_chat):
+        assert eng._maybe_run_daily_if_due(datetime(2026, 12, 24, 7, 59, tzinfo=tz)) is False
+        assert eng._maybe_run_daily_if_due(datetime(2026, 12, 24, 8, 0, tzinfo=tz)) is True
+        assert order == ["shop:pdd:1", "chat:pdd:1"]
+        assert eng._maybe_run_daily_if_due(datetime(2026, 12, 24, 14, 0, tzinfo=tz)) is False
+        assert eng._maybe_run_daily_if_due(datetime(2026, 12, 25, 8, 0, tzinfo=tz)) is True
+        assert order == ["shop:pdd:1", "chat:pdd:1", "shop:pdd:1", "chat:pdd:1"]

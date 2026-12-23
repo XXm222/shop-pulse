@@ -18,7 +18,7 @@ DEFAULT_RUNTIME_DIR = COLLECTOR_DIR / "runtime"
 @dataclass
 class ScheduleConfig:
     timezone: str = "Asia/Shanghai"
-    start_hour: int = 10
+    start_hour: int = 8
     cutoff_hhmm: str = "2355"
     poll_interval_seconds: int = 600
     heartbeat_interval_seconds: int = 60
@@ -75,7 +75,7 @@ class CollectorConfig:
         sched_raw = raw.get("schedule") or {}
         sched = ScheduleConfig(
             timezone=str(sched_raw.get("timezone", "Asia/Shanghai")),
-            start_hour=int(sched_raw.get("start_hour", 10)),
+            start_hour=int(sched_raw.get("start_hour", 8)),
             cutoff_hhmm=str(sched_raw.get("cutoff_hhmm", "2355")),
             poll_interval_seconds=max(30, int(sched_raw.get("poll_interval_seconds", 600))),
             heartbeat_interval_seconds=max(15, int(sched_raw.get("heartbeat_interval_seconds", 60))),

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import random
 import socket
 import threading
@@ -374,30 +375,97 @@ class CollectorEngine:
             self.running_chat_task = ""
             self._chat_lock.release()
 
-    def _chat_loop(self) -> None:
-        self.log("info", "客服聊天采集独立调度已就绪")
-        while not self._stop.is_set():
-            cfg, _ = self.current_config_and_secrets()
-            tz = ZoneInfo(cfg.schedule.timezone)
-            now = datetime.now(tz)
-            in_window = now.hour >= cfg.schedule.start_hour and now.strftime("%H%M") < cfg.schedule.cutoff_hhmm
-            wait_seconds = cfg.schedule.poll_interval_seconds
-            if not self._paused.is_set() and in_window and any(s.enabled for s in cfg.shops):
-                res = self.run_chats_once(manual=False)
-                if res.get("has_partial"):
-                    wait_seconds = cfg.chat.partial_poll_interval_seconds
-            self._stop.wait(wait_seconds)
+    def _daily_done_path(self) -> Path:
+        return self.runtime_dir / "daily_done.json"
+
+    def _last_daily_run_date(self) -> str:
+        p = self._daily_done_path()
+        if not p.exists():
+            return ""
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+            return str(data.get("last_run_date") or "")
+        except Exception:
+            return ""
+
+    def _mark_daily_run_done(self, run_date: str, business_day: str) -> None:
+        p = self._daily_done_path()
+        p.parent.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "last_run_date": run_date,
+            "business_day": business_day,
+            "completed_at": datetime.now(ZoneInfo("Asia/Shanghai")).isoformat(timespec="seconds"),
+        }
+        tmp = p.with_suffix(".tmp")
+        tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        tmp.replace(p)
+
+    def run_daily_t1_batch(
+        self,
+        *,
+        manual: bool = False,
+        max_chat_rounds: int = 6,
+        now: datetime | None = None,
+    ) -> dict[str, Any]:
+        """Run T-1 yesterday shop reports followed by associated CS chats once per day."""
+        cfg, _ = self.current_config_and_secrets()
+        tz = ZoneInfo(cfg.schedule.timezone)
+        cur = now or datetime.now(tz)
+        today_str = cur.date().isoformat()
+        business_day = (cur.date() - timedelta(days=1)).isoformat()
+
+        self.log("info", f"开始每日 T-1 定时采集（业务日 {business_day}：先店铺日报，后客服聊天）")
+        shop_res = self.run_once(run_shops=True, manual=manual)
+
+        chat_rounds = 0
+        chat_res: dict[str, Any] = {"ok": True, "has_partial": False, "chats": []}
+        if any(s.enabled for s in cfg.shops):
+            for _ in range(max(1, max_chat_rounds)):
+                if self._stop.is_set():
+                    break
+                chat_rounds += 1
+                chat_res = self.run_chats_once(day=business_day, manual=manual)
+                if not chat_res.get("has_partial"):
+                    break
+                self.log("info", f"客服聊天仍有分批剩余，10 秒后继续第 {chat_rounds + 1} 批续采")
+                self._stop.wait(10)
+
+        self._mark_daily_run_done(today_str, business_day)
+        self.log(
+            "info",
+            f"今日 T-1 定时采集完成（业务日 {business_day}），明日 {cfg.schedule.start_hour:02d}:00 再自动运行",
+        )
+        return {
+            "ok": bool(shop_res.get("ok")),
+            "run_date": today_str,
+            "business_day": business_day,
+            "shops": shop_res,
+            "chats": chat_res,
+            "chat_rounds": chat_rounds,
+        }
+
+    def _maybe_run_daily_if_due(self, now: datetime | None = None) -> bool:
+        cfg, _ = self.current_config_and_secrets()
+        tz = ZoneInfo(cfg.schedule.timezone)
+        cur = now or datetime.now(tz)
+        today_str = cur.date().isoformat()
+        if self._paused.is_set():
+            return False
+        if cur.hour < cfg.schedule.start_hour:
+            return False
+        if self._last_daily_run_date() == today_str:
+            return False
+        self.run_daily_t1_batch(manual=False, now=cur)
+        return True
 
     def _daemon_loop(self) -> None:
-        self.log("info", "本地定时采集调度已启动")
+        self.log("info", "本地每日 T-1 定时调度已启动（每日 08:00 跑一次昨日店铺 + 客服，采完即停）")
         while not self._stop.is_set():
-            cfg, _ = self.current_config_and_secrets()
-            tz = ZoneInfo(cfg.schedule.timezone)
-            now = datetime.now(tz)
-            in_window = now.hour >= cfg.schedule.start_hour and now.strftime("%H%M") < cfg.schedule.cutoff_hhmm
-            if not self._paused.is_set() and in_window:
-                self.run_once(run_shops=True, manual=False)
-            self._stop.wait(cfg.schedule.poll_interval_seconds)
+            try:
+                self._maybe_run_daily_if_due()
+            except Exception as exc:
+                self.log("error", f"每日定时调度异常: {exc}")
+            self._stop.wait(60)
 
     def _heartbeat_loop(self) -> None:
         while not self._stop.is_set():
@@ -415,10 +483,8 @@ class CollectorEngine:
             self._paused.clear()
         self._hb_thread = threading.Thread(target=self._heartbeat_loop, daemon=True, name="collector-hb")
         self._thread = threading.Thread(target=self._daemon_loop, daemon=True, name="collector-main")
-        self._chat_thread = threading.Thread(target=self._chat_loop, daemon=True, name="collector-chat")
         self._hb_thread.start()
         self._thread.start()
-        self._chat_thread.start()
 
     def stop(self) -> None:
         self._stop.set()
@@ -448,6 +514,7 @@ class CollectorEngine:
                 "last_heartbeat_error": self.last_heartbeat_error,
                 "last_cycle_at": self.last_cycle_at,
                 "last_chat_cycle_at": self.last_chat_cycle_at,
+                "last_daily_run_date": self._last_daily_run_date(),
                 "outbox_pending": client.outbox_count(),
                 "shop_statuses": dict(self.shop_statuses),
                 "chat_statuses": dict(self.chat_statuses),

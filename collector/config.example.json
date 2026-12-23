@@ -4,7 +4,7 @@
   "bit_api_url": "http://127.0.0.1:54345",
   "schedule": {
     "timezone": "Asia/Shanghai",
-    "start_hour": 10,
+    "start_hour": 8,
     "cutoff_hhmm": "2355",
     "poll_interval_seconds": 600,
     "heartbeat_interval_seconds": 60,
@@ -15,7 +15,7 @@
   "chat": {
     "enabled": true,
     "lookback_days": 1,
-    "batch_size_per_run": 20,
+    "batch_size_per_run": 60,
     "partial_poll_interval_seconds": 180,
     "upload_chunk_size": 50
   },

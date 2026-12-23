@@ -907,12 +907,11 @@ export function CollectorApp() {
                     {state?.status.paused ? '已暂停' : '运行中'}
                   </Tag>
                   <Tag color="cyan" style={{ marginLeft: 4 }}>
-                    日报 + 客服聊天联动
+                    T-1 每日一次
                   </Tag>
                 </div>
                 <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 6 }}>
-                  北京时间 {state?.config.schedule.start_hour ?? 10}:00 起 · 每{' '}
-                  {Math.round((state?.config.schedule.poll_interval_seconds ?? 600) / 60)} 分钟检查
+                  每日北京时间 {String(state?.config.schedule.start_hour ?? 8).padStart(2, '0')}:00 跑昨日店铺 + 客服，采完即停
                 </Text>
               </Card>
             </Col>
@@ -1046,8 +1045,8 @@ export function CollectorApp() {
                   <Col xs={24} md={6}>
                     <Form.Item
                       name="start_hour"
-                      label="每日开始（北京时间）"
-                      extra="默认 10 点起采昨日日报"
+                      label="每日执行（北京时间）"
+                      extra="默认每天 08:00 跑一次昨日店铺 + 客服，采完停止"
                     >
                       <InputNumber min={0} max={23} style={{ width: '100%' }} />
                     </Form.Item>

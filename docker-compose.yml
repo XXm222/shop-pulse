@@ -1,0 +1,24 @@
+services:
+  shop-pulse:
+    build: .
+    image: shop-pulse:latest
+    container_name: shop-pulse
+    restart: unless-stopped
+    ports:
+      # Bound to 127.0.0.1 by default so local demo (AUTH_ENABLED=0) is never accidentally exposed publicly.
+      # For production behind Nginx/Caddy, enable AUTH_ENABLED=1 and strong passwords first.
+      - "127.0.0.1:${PORT:-8005}:8005"
+    environment:
+      AUTH_ENABLED: "${AUTH_ENABLED:-0}"
+      AUTH_COOKIE_SECURE: "${AUTH_COOKIE_SECURE:-0}"
+      AUTH_DEFAULT_ADMIN_USER: "${AUTH_DEFAULT_ADMIN_USER:-admin}"
+      AUTH_DEFAULT_ADMIN_PASSWORD: "${AUTH_DEFAULT_ADMIN_PASSWORD:-}"
+      ALLOWED_HOSTS: "${ALLOWED_HOSTS:-localhost,127.0.0.1}"
+      ALLOWED_ORIGINS: "${ALLOWED_ORIGINS:-localhost,127.0.0.1}"
+      COLLECTOR_API_TOKEN: "${COLLECTOR_API_TOKEN:-}"
+      MCP_API_TOKEN: "${MCP_API_TOKEN:-}"
+      CHAT_AI_API_URL: "${CHAT_AI_API_URL:-}"
+      CHAT_AI_API_KEY: "${CHAT_AI_API_KEY:-}"
+      CHAT_AI_MODEL: "${CHAT_AI_MODEL:-gpt-4o-mini}"
+    volumes:
+      - ./runtime:/app/backend/runtime

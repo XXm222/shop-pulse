@@ -1,0 +1,1324 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  Alert,
+  App as AntdApp,
+  Badge,
+  Button,
+  Card,
+  Col,
+  Divider,
+  Drawer,
+  Empty,
+  Form,
+  Input,
+  InputNumber,
+  Layout,
+  Menu,
+  Popconfirm,
+  Row,
+  Segmented,
+  Select,
+  Space,
+  Statistic,
+  Switch,
+  Table,
+  Tag,
+  Tooltip,
+  Typography,
+} from 'antd'
+import type { ColumnsType } from 'antd/es/table'
+import {
+  Activity,
+  Copy,
+  Layers,
+  Monitor,
+  Pause,
+  Play,
+  Plus,
+  RefreshCw,
+  Send,
+  Settings,
+  ShieldCheck,
+  Store,
+  Terminal,
+  Trash2,
+} from 'lucide-react'
+
+const { Sider, Header, Content } = Layout
+const { Title, Text } = Typography
+
+interface ShopConfig {
+  shop_key: string
+  platform: string
+  name: string
+  shop_id: string
+  team: string
+  bit_seq: number
+  bit_name: string
+  credential_ref: string
+  enabled: boolean
+  auto_open_window?: boolean | null
+  chat_enabled?: boolean
+}
+
+interface CollectorStateResponse {
+  config: {
+    node_id: string
+    server_url: string
+    bit_api_url: string
+    schedule: {
+      timezone: string
+      start_hour: number
+      cutoff_hhmm: string
+      poll_interval_seconds: number
+      heartbeat_interval_seconds: number
+      auto_open_window: boolean
+      max_concurrency?: number
+      shop_stagger_seconds?: number
+    }
+    chat?: {
+      enabled: boolean
+      lookback_days: number
+      batch_size_per_run: number
+      partial_poll_interval_seconds: number
+      upload_chunk_size: number
+    }
+    shops: ShopConfig[]
+  }
+  secrets_masked: {
+    has_token: boolean
+    token_masked: string
+    credentials: Record<
+      string,
+      {
+        account_masked: string
+        has_account: boolean
+        has_password: boolean
+      }
+    >
+  }
+  status: {
+    version: string
+    node_id: string
+    server_url: string
+    daemon_running: boolean
+    paused: boolean
+    running_task: string
+    running_chat_task?: string
+    last_heartbeat_ok: boolean | null
+    last_heartbeat_at: string | null
+    last_heartbeat_error: string
+    last_cycle_at: string | null
+    outbox_pending: number
+    shop_statuses: Record<
+      string,
+      {
+        day: string
+        name: string
+        platform: string
+        bit_seq: number
+        state: string
+        uploaded: boolean
+        message: string
+        updated_at: string
+      }
+    >
+    chat_statuses?: Record<
+      string,
+      {
+        day: string
+        name: string
+        platform: string
+        bit_seq: number
+        state: string
+        status: string
+        uploaded: boolean
+        conversation_count: number
+        message_count: number
+        message: string
+        updated_at: string
+      }
+    >
+    auth_guard: Record<
+      string,
+      {
+        day: string
+        state: string
+        message: string
+        updated_at: string
+      }
+    >
+    logs: { time: string; level: string; message: string }[]
+  }
+  supported_platforms: { id: string; label: string; adapted: boolean }[]
+}
+
+const PLATFORM_META: Record<
+  string,
+  { label: string; short: string; bg: string; color: string; border: string }
+> = {
+  pdd: { label: '拼多多', short: '拼', bg: '#fff1f0', color: '#cf1322', border: '#ffccc7' },
+  tmall: { label: '天猫', short: '猫', bg: '#fff0f6', color: '#c41d7f', border: '#ffadd2' },
+  douyin: { label: '抖音', short: '抖', bg: '#f0f5ff', color: '#1d39c4', border: '#d6e4ff' },
+  jd: { label: '京东', short: '京', bg: '#fff2e8', color: '#d4380d', border: '#ffbb96' },
+  taobao: { label: '淘宝', short: '淘', bg: '#fff7e6', color: '#d46b08', border: '#ffd591' },
+}
+
+async function apiRequest<T = any>(method: string, path: string, body?: unknown): Promise<T> {
+  const res = await fetch(path, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) {
+    throw new Error(data.error || `HTTP ${res.status}`)
+  }
+  return data as T
+}
+
+export function CollectorApp() {
+  const { message } = AntdApp.useApp()
+  const [state, setState] = useState<CollectorStateResponse | null>(null)
+  const [activeTab, setActiveTab] = useState<'shops' | 'settings' | 'logs'>('shops')
+  const [platformFilter, setPlatformFilter] = useState<string>('all')
+  const [searchText, setSearchText] = useState('')
+  const [logLevel, setLogLevel] = useState<string>('all')
+  const [loadingAction, setLoadingAction] = useState<string | null>(null)
+
+  // BitBrowser live profiles
+  const [bitInfo, setBitInfo] = useState<{ ok: boolean; profiles: { seq: number; name: string; id: string }[] }>({
+    ok: false,
+    profiles: [],
+  })
+
+  // Shop Drawer state
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [editingShop, setEditingShop] = useState<ShopConfig | null>(null)
+  const [shopKeyTouched, setShopKeyTouched] = useState(false)
+  const [shopForm] = Form.useForm()
+  const [settingsForm] = Form.useForm()
+
+  const loadState = useCallback(
+    async (syncForms = false) => {
+      try {
+        const data = await apiRequest<CollectorStateResponse>('GET', '/api/state')
+        setState(data)
+        if (syncForms) {
+          settingsForm.setFieldsValue({
+            server_url: data.config.server_url,
+            node_id: data.config.node_id,
+            bit_api_url: data.config.bit_api_url,
+            collector_api_token: '',
+            start_hour: data.config.schedule.start_hour,
+            poll_interval_seconds: data.config.schedule.poll_interval_seconds,
+            auto_open_window: data.config.schedule.auto_open_window,
+            max_concurrency: data.config.schedule.max_concurrency ?? 2,
+            shop_stagger_seconds: data.config.schedule.shop_stagger_seconds ?? 15,
+          })
+        }
+      } catch (err: any) {
+        message.error(`读取采集器状态失败：${err.message}`)
+      }
+    },
+    [message, settingsForm],
+  )
+
+  const loadBitProfiles = useCallback(async () => {
+    try {
+      const res = await apiRequest<{ ok: boolean; profiles: { seq: number; name: string; id: string }[] }>(
+        'GET',
+        '/api/bit/profiles',
+      )
+      setBitInfo(res)
+    } catch {
+      setBitInfo({ ok: false, profiles: [] })
+    }
+  }, [])
+
+  useEffect(() => {
+    loadState(true)
+    loadBitProfiles()
+    const timer = window.setInterval(() => loadState(false), 5000)
+    return () => window.clearInterval(timer)
+  }, [loadState, loadBitProfiles])
+
+  const adaptedSet = useMemo(() => {
+    return new Set((state?.supported_platforms || []).filter((p) => p.adapted).map((p) => p.id))
+  }, [state])
+
+  const filteredShops = useMemo(() => {
+    if (!state) return []
+    const q = searchText.trim().toLowerCase()
+    return state.config.shops.filter((s) => {
+      if (platformFilter === 'other') {
+        if (['pdd', 'tmall', 'douyin'].includes(s.platform)) return false
+      } else if (platformFilter !== 'all' && s.platform !== platformFilter) {
+        return false
+      }
+      if (q) {
+        const hay = `${s.name} ${s.shop_key} ${s.team} ${s.bit_seq} ${s.shop_id} ${s.platform}`.toLowerCase()
+        return hay.includes(q)
+      }
+      return true
+    })
+  }, [state, platformFilter, searchText])
+
+  const occupiedBits = useMemo(() => {
+    if (!state) return []
+    const nums = new Set<number>()
+    state.config.shops.filter((s) => s.enabled).forEach((s) => nums.add(s.bit_seq))
+    return Array.from(nums).sort((a, b) => a - b)
+  }, [state])
+
+  const openShopDrawer = (shop?: ShopConfig) => {
+    setEditingShop(shop || null)
+    setShopKeyTouched(Boolean(shop))
+    loadBitProfiles()
+    shopForm.resetFields()
+    if (shop) {
+      shopForm.setFieldsValue({
+        platform: shop.platform,
+        shop_key: shop.shop_key,
+        name: shop.name,
+        shop_id: shop.shop_id,
+        team: shop.team || '默认组',
+        bit_seq: shop.bit_seq,
+        bit_name: shop.bit_name,
+        enabled: shop.enabled,
+        account: '',
+        password: '',
+      })
+    } else {
+      shopForm.setFieldsValue({
+        platform: 'pdd',
+        team: '默认组',
+        enabled: true,
+      })
+    }
+    setDrawerOpen(true)
+  }
+
+  const handleSaveShop = async () => {
+    try {
+      const vals = await shopForm.validateFields()
+      setLoadingAction('save-shop')
+      await apiRequest('POST', '/api/shops', {
+        ...vals,
+        account: vals.account?.trim() || undefined,
+        password: vals.password || undefined,
+      })
+      message.success('店铺与浏览器绑定已保存')
+      setDrawerOpen(false)
+      await loadState(false)
+    } catch (err: any) {
+      if (err?.errorFields) return
+      message.error(`保存失败：${err.message}`)
+    } finally {
+      setLoadingAction(null)
+    }
+  }
+
+  const handleDeleteShop = async (shopKey: string) => {
+    try {
+      await apiRequest('DELETE', `/api/shops/${encodeURIComponent(shopKey)}`)
+      message.success('已移除该店铺配置')
+      await loadState(false)
+    } catch (err: any) {
+      message.error(`删除失败：${err.message}`)
+    }
+  }
+
+  const handleSaveSettings = async () => {
+    try {
+      const vals = await settingsForm.validateFields()
+      setLoadingAction('save-settings')
+      await apiRequest('PUT', '/api/settings', {
+        server_url: vals.server_url,
+        node_id: vals.node_id,
+        bit_api_url: vals.bit_api_url,
+        collector_api_token: vals.collector_api_token?.trim() || '',
+        schedule: {
+          start_hour: vals.start_hour,
+          poll_interval_seconds: vals.poll_interval_seconds,
+          auto_open_window: vals.auto_open_window,
+          max_concurrency: vals.max_concurrency ?? 2,
+          shop_stagger_seconds: vals.shop_stagger_seconds ?? 15,
+        },
+      })
+      message.success('服务器与定时设置已保存')
+      await loadState(true)
+    } catch (err: any) {
+      if (err?.errorFields) return
+      message.error(`保存失败：${err.message}`)
+    } finally {
+      setLoadingAction(null)
+    }
+  }
+
+  const handleTestConnection = async () => {
+    try {
+      setLoadingAction('test-conn')
+      const res = await apiRequest<{ ok: boolean; error?: string }>('POST', '/api/actions/test-connection', {})
+      if (res.ok) message.success('服务器连接成功，令牌校验通过')
+      else message.warning(`连接失败：${res.error || '请检查地址或 Token'}`)
+      await loadState(false)
+    } catch (err: any) {
+      message.error(`连接异常：${err.message}`)
+    } finally {
+      setLoadingAction(null)
+    }
+  }
+
+  const handleTogglePause = async () => {
+    if (!state) return
+    const nextPaused = !state.status.paused
+    try {
+      setLoadingAction('pause')
+      await apiRequest('POST', '/api/actions/toggle-pause', { paused: nextPaused })
+      message.success(nextPaused ? '已暂停本地定时采集' : '已恢复本地定时采集')
+      await loadState(false)
+    } catch (err: any) {
+      message.error(err.message)
+    } finally {
+      setLoadingAction(null)
+    }
+  }
+
+  const handleRunOnce = async (shopKey?: string) => {
+    try {
+      setLoadingAction(shopKey ? `run-${shopKey}` : 'run-shops')
+      await apiRequest('POST', '/api/actions/run-once', {
+        run_shops: true,
+        shop_key: shopKey || undefined,
+        force: Boolean(shopKey),
+      })
+      message.success(
+        shopKey
+          ? `已触发 ${shopKey} 单店日报与关联客服聊天补采`
+          : '已在后台启动全店日报与关联客服聊天采集，可在「运行日志」查看实时进度',
+      )
+      window.setTimeout(() => loadState(false), 1000)
+    } catch (err: any) {
+      message.error(`启动失败：${err.message}`)
+    } finally {
+      setLoadingAction(null)
+    }
+  }
+
+  const handleRunChats = async (shopKey?: string) => {
+    try {
+      setLoadingAction(shopKey ? `chat-${shopKey}` : 'chat-all')
+      await apiRequest('POST', '/api/actions/run-chats', {
+        shop_key: shopKey || undefined,
+      })
+      message.success(shopKey ? `已触发 ${shopKey} 昨日聊天采集` : '已在后台启动客服聊天采集，可在「运行日志」查看进度')
+      window.setTimeout(() => loadState(false), 1000)
+    } catch (err: any) {
+      message.error(`启动聊天采集失败：${err.message}`)
+    } finally {
+      setLoadingAction(null)
+    }
+  }
+
+  const handleClearChatHold = async (credRef: string) => {
+    try {
+      await apiRequest('POST', '/api/actions/clear-chat-auth', { credential_ref: credRef })
+      message.success('已解除该店铺聊天风控锁定')
+      await loadState(false)
+    } catch (err: any) {
+      message.error(err.message)
+    }
+  }
+
+  const handleClearHold = async (credRef: string) => {
+    try {
+      await apiRequest('POST', '/api/actions/clear-auth-hold', { credential_ref: credRef })
+      message.success('已解除人工验证锁定')
+      await loadState(false)
+    } catch (err: any) {
+      message.error(err.message)
+    }
+  }
+
+  const handleFlushOutbox = async () => {
+    try {
+      setLoadingAction('flush')
+      const res = await apiRequest<{ sent: number; remaining: number }>('POST', '/api/actions/flush-outbox', {})
+      message.success(`已重发 ${res.sent} 条，剩余 ${res.remaining} 条`)
+      await loadState(false)
+    } catch (err: any) {
+      message.error(err.message)
+    } finally {
+      setLoadingAction(null)
+    }
+  }
+
+  const handleToggleShopEnabled = async (shopKey: string, enabled: boolean) => {
+    try {
+      await apiRequest('PATCH', `/api/shops/${encodeURIComponent(shopKey)}/enabled`, { enabled })
+      message.success(enabled ? '已启用该店铺及关联客服聊天采集' : '已停用该店铺及关联客服聊天采集')
+      await loadState(false)
+    } catch (err: any) {
+      message.error(err.message)
+    }
+  }
+
+  const shopColumns: ColumnsType<ShopConfig> = [
+    {
+      title: '店铺与平台',
+      dataIndex: 'name',
+      key: 'name',
+      width: 310,
+      render: (_, record) => {
+        const pm = PLATFORM_META[record.platform] || {
+          label: record.platform,
+          short: record.platform.slice(0, 1).toUpperCase(),
+          bg: '#f1f5f9',
+          color: '#334155',
+          border: '#cbd5e1',
+        }
+        return (
+          <Space size={12} align="center">
+            <div
+              className="collector-plat-avatar"
+              style={{ background: pm.bg, color: pm.color, border: `1px solid ${pm.border}` }}
+            >
+              {pm.short}
+            </div>
+            <div>
+              <Space size={6}>
+                <Text strong>{record.name}</Text>
+                {!adaptedSet.has(record.platform) && <Tag color="orange">待适配</Tag>}
+              </Space>
+              <div className="mono" style={{ color: '#64748b', marginTop: 2 }}>
+                {pm.label} · {record.shop_key}
+                {record.shop_id ? ` · #${record.shop_id}` : ''}
+              </div>
+            </div>
+          </Space>
+        )
+      },
+    },
+    {
+      title: '运营组',
+      dataIndex: 'team',
+      key: 'team',
+      width: 110,
+      render: (val) => <Text type="secondary">{val || '默认组'}</Text>,
+    },
+    {
+      title: 'Bit 浏览器绑定',
+      dataIndex: 'bit_seq',
+      key: 'bit_seq',
+      width: 145,
+      render: (_, record) => (
+        <div>
+          <Tag
+            icon={<Monitor size={12} style={{ verticalAlign: '-2px', marginRight: 4 }} />}
+            style={{ fontFamily: 'ui-monospace, Menlo, monospace', fontWeight: 600 }}
+          >
+            Bit #{record.bit_seq}
+          </Tag>
+          {record.bit_name && (
+            <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>{record.bit_name}</div>
+          )}
+        </div>
+      ),
+    },
+    {
+      title: '本地自动重登凭据',
+      key: 'credential',
+      width: 190,
+      render: (_, record) => {
+        const cred = state?.secrets_masked.credentials?.[record.credential_ref]
+        if (cred?.has_password) {
+          return (
+            <Space size={6}>
+              <Tag color="success">已绑定</Tag>
+              <span className="mono" style={{ color: '#475569' }}>
+                {cred.account_masked}
+              </span>
+            </Space>
+          )
+        }
+        return <Tag>未录入账密</Tag>
+      },
+    },
+    {
+      title: '同步状态',
+      key: 'status',
+      width: 170,
+      render: (_, record) => {
+        const st = state?.status.shop_statuses?.[record.shop_key]
+        const hold = state?.status.auth_guard?.[record.credential_ref]
+        if (hold && (hold.state === 'needs_manual_verify' || hold.state === 'auth_failed')) {
+          return (
+            <div>
+              <Tag color={hold.state === 'auth_failed' ? 'error' : 'warning'}>
+                {hold.state === 'auth_failed' ? '账密错误' : '待人工验证'}
+              </Tag>
+              {hold.message && (
+                <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>{hold.message}</div>
+              )}
+            </div>
+          )
+        }
+        if (st) {
+          const color =
+            st.state === '完整' ? 'success' : st.state === '部分' || st.state === '待人工验证' ? 'warning' : 'error'
+          return (
+            <div>
+              <Tag color={color}>{st.state}</Tag>
+              <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>
+                {st.updated_at} {st.message}
+              </div>
+            </div>
+          )
+        }
+        return record.enabled ? <Badge status="default" text="待采集" /> : <Badge status="default" text="已停用" />
+      },
+    },
+    {
+      title: '启用',
+      dataIndex: 'enabled',
+      key: 'enabled',
+      width: 78,
+      render: (enabled: boolean, record) => (
+        <Tooltip title="开启后同步采集该店铺日报与关联客服聊天数据">
+          <Switch
+            size="small"
+            checked={enabled}
+            onChange={(checked) => handleToggleShopEnabled(record.shop_key, checked)}
+          />
+        </Tooltip>
+      ),
+    },
+    {
+      title: '客服聊天',
+      key: 'chat',
+      width: 155,
+      render: (_, record) => {
+        const st = state?.status.chat_statuses?.[record.shop_key]
+        const chatHold = state?.status.auth_guard?.[`chat:${record.credential_ref}`]
+        if (!record.enabled) {
+          return <Text type="secondary" style={{ fontSize: 12 }}>随店铺停用</Text>
+        }
+        return (
+          <Space direction="vertical" size={2}>
+            {chatHold && chatHold.state !== 'ok' ? (
+              <Tag color="warning" style={{ margin: 0 }}>待验证</Tag>
+            ) : st ? (
+              <Tag
+                color={st.status === 'completed' ? 'success' : st.status === 'partial' ? 'processing' : st.status === 'empty_unverified' ? 'warning' : 'error'}
+                style={{ margin: 0 }}
+              >
+                {st.state}
+              </Tag>
+            ) : (
+              <Badge status="processing" text={<span style={{ fontSize: 12, color: '#475569' }}>随启用自动采</span>} />
+            )}
+            {st && (
+              <Text type="secondary" style={{ fontSize: 11 }}>
+                {st.conversation_count}通 / {st.message_count}条
+              </Text>
+            )}
+          </Space>
+        )
+      },
+    },
+    {
+      title: '操作',
+      key: 'actions',
+      align: 'right',
+      width: 280,
+      render: (_, record) => {
+        const hold = state?.status.auth_guard?.[record.credential_ref]
+        const chatHold = state?.status.auth_guard?.[`chat:${record.credential_ref}`]
+        return (
+          <Space size={4}>
+            {hold && (
+              <Button size="small" onClick={() => handleClearHold(record.credential_ref)}>
+                解除锁定
+              </Button>
+            )}
+            {chatHold && chatHold.state !== 'ok' && (
+              <Button size="small" onClick={() => handleClearChatHold(record.credential_ref)}>
+                解除聊采锁
+              </Button>
+            )}
+            <Button
+              size="small"
+              type="text"
+              loading={loadingAction === `chat-${record.shop_key}`}
+              onClick={() => handleRunChats(record.shop_key)}
+            >
+              采聊天
+            </Button>
+            <Button
+              size="small"
+              type="text"
+              loading={loadingAction === `run-${record.shop_key}`}
+              onClick={() => handleRunOnce(record.shop_key)}
+            >
+              补采
+            </Button>
+            <Button size="small" onClick={() => openShopDrawer(record)}>
+              编辑 / 账密
+            </Button>
+            <Popconfirm
+              title={`确认移除店铺 ${record.name}？`}
+              description="仅从本地采集清单移除，不会删除服务器历史数据。"
+              okText="移除"
+              cancelText="取消"
+              onConfirm={() => handleDeleteShop(record.shop_key)}
+            >
+              <Button size="small" type="text" danger icon={<Trash2 size={14} />} />
+            </Popconfirm>
+          </Space>
+        )
+      },
+    },
+  ]
+
+  const filteredLogs = useMemo(() => {
+    const raw = (state?.status.logs || []).slice().reverse()
+    if (logLevel === 'all') return raw
+    return raw.filter((l) => (l.level || 'info') === logLevel)
+  }, [state, logLevel])
+
+  const enabledShopCount = state ? state.config.shops.filter((s) => s.enabled).length : 0
+  const totalShopCount = state ? state.config.shops.length : 0
+
+  const tabTitles: Record<typeof activeTab, string> = {
+    shops: 'ShopPulse 本地采集器控制台',
+    settings: '远端服务器与定时设置',
+    logs: '本地采集运行日志',
+  }
+
+  return (
+    <Layout className="collector-shell">
+      <Sider width={240} theme="light" className="collector-sider" breakpoint="lg" collapsedWidth={0}>
+        <div className="collector-brand">
+          <div className="collector-brand-mark">
+            <Layers size={18} />
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontWeight: 650, fontSize: 14.5, color: '#18222d', lineHeight: 1.25 }}>
+              ShopPulse 采集器
+            </div>
+            <div style={{ marginTop: 2 }}>
+              <Badge
+                status={
+                  state?.status.running_task || state?.status.running_chat_task
+                    ? 'processing'
+                    : state?.status.paused
+                      ? 'warning'
+                      : 'success'
+                }
+                text={
+                  <span style={{ fontSize: 12, color: '#64748b' }}>
+                    {state?.status.running_task || state?.status.running_chat_task
+                      ? '任务执行中'
+                      : state?.status.paused
+                        ? '已暂停定时'
+                        : '定时调度中'}
+                  </span>
+                }
+              />
+            </div>
+          </div>
+        </div>
+
+        <Menu
+          mode="inline"
+          selectedKeys={[activeTab]}
+          className="collector-sider-menu"
+          onClick={({ key }) => setActiveTab(key as typeof activeTab)}
+          items={[
+            {
+              key: 'shops',
+              icon: <Store size={16} />,
+              label: (
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span>店铺与浏览器</span>
+                  <Tag bordered={false} style={{ marginInlineEnd: 0 }}>
+                    {totalShopCount}
+                  </Tag>
+                </div>
+              ),
+            },
+            {
+              key: 'settings',
+              icon: <Settings size={16} />,
+              label: '同步与定时',
+            },
+            {
+              key: 'logs',
+              icon: <Terminal size={16} />,
+              label: (
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span>运行日志</span>
+                  <Tag bordered={false} style={{ marginInlineEnd: 0 }}>
+                    {state?.status.logs.length || 0}
+                  </Tag>
+                </div>
+              ),
+            },
+          ]}
+        />
+
+        <div className="collector-sider-footer">
+          <Card size="small" style={{ background: '#ffffff', borderColor: '#e6eaef' }}>
+            <Space size={6} style={{ marginBottom: 4 }}>
+              <ShieldCheck size={14} color="#00777a" />
+              <Text strong style={{ fontSize: 12 }}>
+                本机安全隔离
+              </Text>
+            </Space>
+            <div style={{ fontSize: 11.5, color: '#64748b', lineHeight: 1.5 }}>
+              账密与 Token 以 <span className="mono">0600</span> 仅存本机，不上传服务器；遇验证码立即停下待人工处理。
+            </div>
+          </Card>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              marginTop: 10,
+              padding: '0 4px',
+              fontSize: 11.5,
+              color: '#64748b',
+            }}
+          >
+            <span className="mono">{state?.config.node_id || 'mac-local'}</span>
+            <span>127.0.0.1</span>
+          </div>
+        </div>
+      </Sider>
+
+      <Layout>
+        <Header className="collector-header">
+          <div style={{ minWidth: 0 }}>
+            <Space size={10} align="center">
+              <Title level={4} style={{ margin: 0, fontSize: 17, fontWeight: 650 }}>
+                {tabTitles[activeTab]}
+              </Title>
+              {state?.status.running_task || state?.status.running_chat_task ? (
+                <Tag color="processing">
+                  执行中 · {state.status.running_task || state.status.running_chat_task}
+                </Tag>
+              ) : (
+                <Tag color={state?.status.paused ? 'warning' : 'success'}>
+                  {state?.status.paused ? '已暂停定时' : '定时运行中'}
+                </Tag>
+              )}
+            </Space>
+            <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>
+              <Space size={10}>
+                <span>目标服务器：{state?.config.server_url || '-'}</span>
+                <span>·</span>
+                <Badge
+                  status={bitInfo.ok ? 'success' : 'default'}
+                  text={
+                    <span style={{ fontSize: 12, color: '#64748b' }}>
+                      {bitInfo.ok ? `BitBrowser 已连接（${bitInfo.profiles.length} 个窗口）` : '未检测到本地 BitBrowser'}
+                    </span>
+                  }
+                />
+              </Space>
+            </div>
+          </div>
+
+          <Space wrap size={8}>
+            <Button
+              icon={state?.status.paused ? <Play size={14} /> : <Pause size={14} />}
+              loading={loadingAction === 'pause'}
+              onClick={handleTogglePause}
+            >
+              {state?.status.paused ? '恢复定时' : '暂停定时'}
+            </Button>
+            <Button
+              icon={<Activity size={14} />}
+              loading={loadingAction === 'test-conn'}
+              onClick={handleTestConnection}
+            >
+              测试连接
+            </Button>
+            <Button loading={loadingAction === 'run-shops'} onClick={() => handleRunOnce()}>
+              采全店
+            </Button>
+            <Button type="primary" icon={<Plus size={15} />} onClick={() => openShopDrawer()}>
+              新增店铺
+            </Button>
+          </Space>
+        </Header>
+
+        <Content className="collector-content">
+          {/* Status Overview Strip */}
+          <Row gutter={[14, 14]} style={{ marginBottom: 18 }}>
+            <Col xs={24} sm={12} xl={6}>
+              <Card size="small" variant="outlined" style={{ height: '100%' }} styles={{ body: { padding: '14px 18px' } }}>
+                <Statistic
+                  title="已启用店铺 / 占用窗口"
+                  value={enabledShopCount}
+                  suffix={`/ ${totalShopCount} 店`}
+                  valueStyle={{ fontSize: 22, fontWeight: 700 }}
+                />
+                <Space size={[4, 4]} wrap style={{ marginTop: 8 }}>
+                  {occupiedBits.slice(0, 6).map((b) => (
+                    <Tag key={b} style={{ marginInlineEnd: 0, fontFamily: 'ui-monospace, Menlo, monospace' }}>
+                      Bit #{b}
+                    </Tag>
+                  ))}
+                  {occupiedBits.length > 6 && <Tag>+{occupiedBits.length - 6}</Tag>}
+                </Space>
+              </Card>
+            </Col>
+
+            <Col xs={24} sm={12} xl={6}>
+              <Card size="small" variant="outlined" style={{ height: '100%' }} styles={{ body: { padding: '14px 18px' } }}>
+                <div style={{ fontSize: 13, color: '#64748b', marginBottom: 6 }}>远端服务器同步</div>
+                <div style={{ minHeight: 33, display: 'flex', alignItems: 'center' }}>
+                  {!state?.secrets_masked.has_token ? (
+                    <Tag color="warning">未配置同步令牌</Tag>
+                  ) : state.status.last_heartbeat_ok === true ? (
+                    <Tag color="success">已连接</Tag>
+                  ) : state.status.last_heartbeat_ok === false ? (
+                    <Tag color="error">连接异常</Tag>
+                  ) : (
+                    <Tag>待探测</Tag>
+                  )}
+                </div>
+                <Text type="secondary" ellipsis style={{ fontSize: 12, display: 'block', marginTop: 6 }}>
+                  {!state?.secrets_masked.has_token
+                    ? '请在「同步与定时」填入 Token'
+                    : state.status.last_heartbeat_ok
+                      ? `最近心跳 ${state.status.last_heartbeat_at?.slice(11, 19) || '-'}`
+                      : state.status.last_heartbeat_error || state.config.server_url}
+                </Text>
+              </Card>
+            </Col>
+
+            <Col xs={24} sm={12} xl={6}>
+              <Card size="small" variant="outlined" style={{ height: '100%' }} styles={{ body: { padding: '14px 18px' } }}>
+                <div style={{ fontSize: 13, color: '#64748b', marginBottom: 6 }}>本地定时排班</div>
+                <div style={{ minHeight: 33, display: 'flex', alignItems: 'center' }}>
+                  <Tag color={state?.status.paused ? 'warning' : 'success'}>
+                    {state?.status.paused ? '已暂停' : '运行中'}
+                  </Tag>
+                  <Tag color="cyan" style={{ marginLeft: 4 }}>
+                    日报 + 客服聊天联动
+                  </Tag>
+                </div>
+                <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 6 }}>
+                  北京时间 {state?.config.schedule.start_hour ?? 10}:00 起 · 每{' '}
+                  {Math.round((state?.config.schedule.poll_interval_seconds ?? 600) / 60)} 分钟检查
+                </Text>
+              </Card>
+            </Col>
+
+            <Col xs={24} sm={12} xl={6}>
+              <Card size="small" variant="outlined" style={{ height: '100%' }} styles={{ body: { padding: '14px 18px' } }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                  <Statistic
+                    title="离线发件箱积压"
+                    value={state?.status.outbox_pending || 0}
+                    suffix="条"
+                    valueStyle={{ fontSize: 22, fontWeight: 700 }}
+                  />
+                  <Button
+                    size="small"
+                    icon={<Send size={12} />}
+                    disabled={!(state && state.status.outbox_pending > 0)}
+                    loading={loadingAction === 'flush'}
+                    onClick={handleFlushOutbox}
+                  >
+                    重发
+                  </Button>
+                </div>
+                <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 6 }}>
+                  断网自动本地缓存，恢复自动补传
+                </Text>
+              </Card>
+            </Col>
+          </Row>
+
+          {/* Tab 1: Shops */}
+          {activeTab === 'shops' && (
+            <Card
+              variant="outlined"
+              title="多店铺采集清单（按 Bit 窗口号自动互斥）"
+              extra={
+                <Space wrap size={10}>
+                  <Segmented
+                    value={platformFilter}
+                    onChange={(v) => setPlatformFilter(String(v))}
+                    options={[
+                      { label: '全部', value: 'all' },
+                      { label: '拼多多', value: 'pdd' },
+                      { label: '天猫', value: 'tmall' },
+                      { label: '抖音', value: 'douyin' },
+                      { label: '京东/淘宝', value: 'other' },
+                    ]}
+                  />
+                  <Input.Search
+                    allowClear
+                    placeholder="搜索店铺名 / 唯一键 / 运营组 / Bit 编号"
+                    value={searchText}
+                    onChange={(e) => setSearchText(e.target.value)}
+                    style={{ width: 270 }}
+                  />
+                </Space>
+              }
+              styles={{ body: { padding: 0 } }}
+            >
+              <Table<ShopConfig>
+                rowKey="shop_key"
+                columns={shopColumns}
+                dataSource={filteredShops}
+                pagination={filteredShops.length > 12 ? { pageSize: 12, showSizeChanger: true } : false}
+                locale={{
+                  emptyText: (
+                    <Empty description="暂无匹配店铺，点击右上角「新增店铺」录入并绑定 Bit 浏览器编号" />
+                  ),
+                }}
+              />
+            </Card>
+          )}
+
+          {/* Tab 2: Settings */}
+          {activeTab === 'settings' && (
+            <Card variant="outlined" title="远端网页服务器与本地定时配置">
+              <Form form={settingsForm} layout="vertical" style={{ maxWidth: 820 }}>
+                <Row gutter={18}>
+                  <Col xs={24} md={14}>
+                    <Form.Item
+                      name="server_url"
+                      label="网页服务器地址 (Server URL)"
+                      rules={[{ required: true, message: '请输入服务器地址' }]}
+                      extra="部署在服务器上的看板地址，例如 https://monitor.company.com 或 http://IP:8005"
+                    >
+                      <Input placeholder="https://monitor.company.com" />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={10}>
+                    <Form.Item
+                      name="node_id"
+                      label="本机节点标识 (Node ID)"
+                      rules={[{ required: true, message: '请输入节点标识' }]}
+                      extra="多台本地电脑共同采集几十家店时用于区分"
+                    >
+                      <Input placeholder="mac-office-01" />
+                    </Form.Item>
+                  </Col>
+                </Row>
+
+                <Row gutter={18}>
+                  <Col xs={24} md={14}>
+                    <Form.Item
+                      name="collector_api_token"
+                      label="采集器同步令牌 (COLLECTOR_API_TOKEN)"
+                      extra={
+                        state?.secrets_masked.has_token
+                          ? `已保存本地令牌（${state.secrets_masked.token_masked}），留空表示保持不变`
+                          : '尚未配置令牌，请填写与服务器环境变量 COLLECTOR_API_TOKEN 一致的密钥'
+                      }
+                    >
+                      <Input.Password placeholder="留空保持当前已保存的令牌" />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={10}>
+                    <Form.Item
+                      name="bit_api_url"
+                      label="BitBrowser 本地接口"
+                      rules={[{ required: true, message: '请输入 BitBrowser 接口地址' }]}
+                    >
+                      <Input placeholder="http://127.0.0.1:54345" />
+                    </Form.Item>
+                  </Col>
+                </Row>
+
+                <Divider orientation="left" plain>
+                  定时采集与窗口策略
+                </Divider>
+
+                <Row gutter={18}>
+                  <Col xs={24} md={6}>
+                    <Form.Item
+                      name="start_hour"
+                      label="每日开始（北京时间）"
+                      extra="默认 10 点起采昨日日报"
+                    >
+                      <InputNumber min={0} max={23} style={{ width: '100%' }} />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={6}>
+                    <Form.Item
+                      name="poll_interval_seconds"
+                      label="轮询间隔（秒）"
+                      extra="默认 600 秒（10 分钟）"
+                    >
+                      <InputNumber min={60} max={7200} style={{ width: '100%' }} />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={6}>
+                    <Form.Item
+                      name="max_concurrency"
+                      label="跨平台并发窗口数"
+                      extra="不同平台并行，同平台自动串行错峰"
+                    >
+                      <InputNumber min={1} max={6} style={{ width: '100%' }} />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={6}>
+                    <Form.Item
+                      name="shop_stagger_seconds"
+                      label="同平台店铺间隔（秒）"
+                      extra="防风控错峰（默认 15s ± 随机抖动）"
+                    >
+                      <InputNumber min={0} max={300} style={{ width: '100%' }} />
+                    </Form.Item>
+                  </Col>
+                </Row>
+                <Row gutter={18}>
+                  <Col xs={24} md={12}>
+                    <Form.Item
+                      name="auto_open_window"
+                      label="自动拉起 Bit 窗口"
+                      valuePropName="checked"
+                      extra="未开启的 BitBrowser 窗口自动排队拉起，采完自动关闭释放内存；已手动开启的仅关临时标签页"
+                    >
+                      <Switch checkedChildren="开启" unCheckedChildren="关闭" />
+                    </Form.Item>
+                  </Col>
+                </Row>
+
+                <Space style={{ marginTop: 8 }}>
+                  <Button type="primary" loading={loadingAction === 'save-settings'} onClick={handleSaveSettings}>
+                    保存全部设置
+                  </Button>
+                  <Button icon={<Activity size={14} />} loading={loadingAction === 'test-conn'} onClick={handleTestConnection}>
+                    测试服务器连接
+                  </Button>
+                </Space>
+              </Form>
+            </Card>
+          )}
+
+          {/* Tab 4: Logs */}
+          {activeTab === 'logs' && (
+            <Card
+              variant="outlined"
+              title="本地采集器实时日志（最近 80 条）"
+              extra={
+                <Space>
+                  <Segmented
+                    size="small"
+                    value={logLevel}
+                    onChange={(v) => setLogLevel(String(v))}
+                    options={[
+                      { label: '全部', value: 'all' },
+                      { label: 'INFO', value: 'info' },
+                      { label: 'WARN', value: 'warn' },
+                      { label: 'ERROR', value: 'error' },
+                    ]}
+                  />
+                  <Tooltip title="复制全部日志">
+                    <Button
+                      size="small"
+                      icon={<Copy size={13} />}
+                      onClick={async () => {
+                        const txt = (state?.status.logs || [])
+                          .map((l) => `${l.time} [${(l.level || 'info').toUpperCase()}] ${l.message}`)
+                          .join('\n')
+                        try {
+                          await navigator.clipboard.writeText(txt)
+                          message.success('已复制到剪贴板')
+                        } catch {
+                          message.warning('复制失败，请手动选中')
+                        }
+                      }}
+                    >
+                      复制
+                    </Button>
+                  </Tooltip>
+                  <Button size="small" icon={<RefreshCw size={13} />} onClick={() => loadState(false)}>
+                    刷新
+                  </Button>
+                </Space>
+              }
+            >
+              <div className="collector-log-box">
+                {filteredLogs.length === 0 ? (
+                  <div style={{ color: '#64748b', padding: '14px 0' }}>暂无匹配日志</div>
+                ) : (
+                  filteredLogs.map((l, idx) => (
+                    <div className="collector-log-line" key={`${l.time}-${idx}`}>
+                      <span className="collector-log-time">{l.time}</span>
+                      <span className={`collector-log-${l.level || 'info'}`}>
+                        [{(l.level || 'info').toUpperCase()}]
+                      </span>
+                      <span>{l.message}</span>
+                    </div>
+                  ))
+                )}
+              </div>
+            </Card>
+          )}
+        </Content>
+      </Layout>
+
+      {/* Ant Design Drawer for Shop Add / Edit */}
+      <Drawer
+        title={editingShop ? `编辑店铺 · ${editingShop.name}` : '新增店铺并绑定浏览器'}
+        open={drawerOpen}
+        width={500}
+        onClose={() => setDrawerOpen(false)}
+        destroyOnHidden={false}
+        extra={
+          <Space>
+            <Button onClick={() => setDrawerOpen(false)}>取消</Button>
+            <Button type="primary" loading={loadingAction === 'save-shop'} onClick={handleSaveShop}>
+              保存绑定
+            </Button>
+          </Space>
+        }
+      >
+        <Form
+          form={shopForm}
+          layout="vertical"
+          onValuesChange={(changed, all) => {
+            if (!editingShop && !shopKeyTouched && (changed.platform !== undefined || changed.shop_id !== undefined)) {
+              const sid = String(all.shop_id || '').trim()
+              if (all.platform && sid) {
+                shopForm.setFieldValue('shop_key', `${all.platform}:${sid}`)
+              }
+            }
+          }}
+        >
+          {bitInfo.ok && bitInfo.profiles.length > 0 && (
+            <Form.Item label="快速从本地 BitBrowser 选取窗口（自动填充编号与环境名）">
+              <Select
+                allowClear
+                showSearch
+                placeholder="选择一个正在管理的 Bit 窗口…"
+                optionFilterProp="label"
+                options={bitInfo.profiles.map((p) => ({
+                  value: p.seq,
+                  label: `Bit #${p.seq} · ${p.name || '未命名窗口'}`,
+                }))}
+                onChange={(seq) => {
+                  const found = bitInfo.profiles.find((p) => p.seq === seq)
+                  if (found) {
+                    shopForm.setFieldsValue({ bit_seq: found.seq, bit_name: found.name })
+                  }
+                }}
+              />
+            </Form.Item>
+          )}
+          <Row gutter={12}>
+            <Col span={13}>
+              <Form.Item
+                name="platform"
+                label="所属平台"
+                rules={[{ required: true, message: '请选择平台' }]}
+              >
+                <Select
+                  options={[
+                    { value: 'pdd', label: '拼多多（pdd · 已适配）' },
+                    { value: 'tmall', label: '天猫（tmall · 已适配）' },
+                    { value: 'taobao', label: '淘宝（taobao · 已适配）' },
+                    { value: 'douyin', label: '抖店 / 抖音（douyin · 已适配）' },
+                    { value: 'jd', label: '京东（jd · 已适配）' },
+                  ]}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={11}>
+              <Form.Item
+                name="bit_seq"
+                label="Bit 浏览器编号"
+                rules={[{ required: true, message: '请填写浏览器编号' }]}
+              >
+                <InputNumber min={1} style={{ width: '100%' }} placeholder="如 3 / 4 / 5" />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Form.Item
+            name="name"
+            label="店铺名称（须与平台商家后台显示一致）"
+            rules={[{ required: true, message: '请输入店铺名称' }]}
+          >
+            <Input placeholder="例如：青石家居旗舰店" />
+          </Form.Item>
+
+          <Row gutter={12}>
+            <Col span={12}>
+              <Form.Item
+                name="shop_key"
+                label="店铺唯一键 (shop_key)"
+                rules={[{ required: true, message: '请输入唯一键，如 tmall:shop02' }]}
+              >
+                <Input
+                  disabled={Boolean(editingShop)}
+                  placeholder="如 tmall:shop02"
+                  onChange={() => setShopKeyTouched(true)}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="shop_id" label="官方店铺 ID（可选）">
+                <Input placeholder="拼多多 / 抖店填写店号" />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row gutter={12}>
+            <Col span={12}>
+              <Form.Item name="team" label="所属运营组">
+                <Input placeholder="默认组 / 华东一组" />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="bit_name" label="Bit 窗口名称（可选核对）">
+                <Input placeholder="如 拼多多 / 淘宝 / 抖音" />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Form.Item name="enabled" label="启用每日定时采集（含关联客服聊天）" valuePropName="checked">
+            <Switch checkedChildren="已启用" unCheckedChildren="已停用" />
+          </Form.Item>
+
+          <Divider orientation="left" plain>
+            本地自动重登凭据（仅存本机 0600 文件）
+          </Divider>
+
+          <Alert
+            type="info"
+            showIcon
+            style={{ marginBottom: 14 }}
+            message="登录失效时仅尝试一次标准账密登录；遇到滑块、短信或扫码验证立即停下提示人工。"
+          />
+
+          <Form.Item name="account" label="登录账号 / 手机号">
+            <Input placeholder="留空表示保持当前已保存账号" />
+          </Form.Item>
+
+          <Form.Item
+            name="password"
+            label="登录密码"
+            extra={
+              editingShop && state?.secrets_masked.credentials?.[editingShop.credential_ref]?.has_password
+                ? `当前已绑定 ${state.secrets_masked.credentials[editingShop.credential_ref].account_masked}，留空不修改`
+                : '绝不上传服务器、不写入日志'
+            }
+          >
+            <Input.Password placeholder="留空表示保持当前已保存密码" />
+          </Form.Item>
+        </Form>
+      </Drawer>
+    </Layout>
+  )
+}

@@ -1,0 +1,250 @@
+"""Collector configuration and strictly local 0600 credential storage."""
+
+from __future__ import annotations
+
+import json
+import os
+import socket
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any
+
+COLLECTOR_DIR = Path(__file__).resolve().parent
+DEFAULT_CONFIG_PATH = COLLECTOR_DIR / "config.json"
+DEFAULT_SECRETS_PATH = COLLECTOR_DIR / "secrets.local.json"
+DEFAULT_RUNTIME_DIR = COLLECTOR_DIR / "runtime"
+
+
+@dataclass
+class ScheduleConfig:
+    timezone: str = "Asia/Shanghai"
+    start_hour: int = 10
+    cutoff_hhmm: str = "2355"
+    poll_interval_seconds: int = 600
+    heartbeat_interval_seconds: int = 60
+    auto_open_window: bool = True
+    max_concurrency: int = 2
+    shop_stagger_seconds: int = 15
+
+
+@dataclass
+class ChatConfig:
+    enabled: bool = True
+    lookback_days: int = 1
+    batch_size_per_run: int = 20
+    partial_poll_interval_seconds: int = 180
+    upload_chunk_size: int = 50
+
+
+@dataclass
+class ShopConfig:
+    shop_key: str
+    platform: str  # "pdd" | "tmall" | "taobao" | "douyin" | "jd"
+    name: str
+    shop_id: str = ""
+    team: str = "默认组"
+    bit_seq: int = 0
+    bit_name: str = ""
+    credential_ref: str = ""
+    enabled: bool = True
+    auto_open_window: bool | None = None
+    chat_enabled: bool = True
+
+
+@dataclass
+class CollectorConfig:
+    node_id: str = field(default_factory=lambda: f"node-{socket.gethostname().split('.')[0]}")
+    server_url: str = "http://127.0.0.1:8005"
+    bit_api_url: str = "http://127.0.0.1:54345"
+    schedule: ScheduleConfig = field(default_factory=ScheduleConfig)
+    chat: ChatConfig = field(default_factory=ChatConfig)
+    shops: list[ShopConfig] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "node_id": self.node_id,
+            "server_url": self.server_url.rstrip("/"),
+            "bit_api_url": self.bit_api_url.rstrip("/"),
+            "schedule": asdict(self.schedule),
+            "chat": asdict(self.chat),
+            "shops": [asdict(s) for s in self.shops],
+        }
+
+    @classmethod
+    def from_dict(cls, raw: dict[str, Any]) -> CollectorConfig:
+        sched_raw = raw.get("schedule") or {}
+        sched = ScheduleConfig(
+            timezone=str(sched_raw.get("timezone", "Asia/Shanghai")),
+            start_hour=int(sched_raw.get("start_hour", 10)),
+            cutoff_hhmm=str(sched_raw.get("cutoff_hhmm", "2355")),
+            poll_interval_seconds=max(30, int(sched_raw.get("poll_interval_seconds", 600))),
+            heartbeat_interval_seconds=max(15, int(sched_raw.get("heartbeat_interval_seconds", 60))),
+            auto_open_window=bool(sched_raw.get("auto_open_window", True)),
+            max_concurrency=max(1, min(6, int(sched_raw.get("max_concurrency", 2)))),
+            shop_stagger_seconds=max(0, min(300, int(sched_raw.get("shop_stagger_seconds", 15)))),
+        )
+        chat_raw = raw.get("chat") or {}
+        chat = ChatConfig(
+            enabled=bool(chat_raw.get("enabled", True)),
+            lookback_days=max(1, min(30, int(chat_raw.get("lookback_days", 1)))),
+            batch_size_per_run=max(1, min(200, int(chat_raw.get("batch_size_per_run", 20)))),
+            partial_poll_interval_seconds=max(30, min(3600, int(chat_raw.get("partial_poll_interval_seconds", 180)))),
+            upload_chunk_size=max(1, min(200, int(chat_raw.get("upload_chunk_size", 50)))),
+        )
+        shops = [
+            ShopConfig(
+                shop_key=str(s["shop_key"]).strip(),
+                platform=str(s["platform"]).strip().lower(),
+                name=str(s["name"]).strip(),
+                shop_id=str(s.get("shop_id", "")).strip(),
+                team=str(s.get("team", "默认组")).strip(),
+                bit_seq=int(s.get("bit_seq", 0)),
+                bit_name=str(s.get("bit_name", "")).strip(),
+                credential_ref=str(s.get("credential_ref", "")).strip(),
+                enabled=bool(s.get("enabled", True)),
+                auto_open_window=s.get("auto_open_window"),
+                chat_enabled=bool(s.get("chat_enabled", True)),
+            )
+            for s in (raw.get("shops") or [])
+            if s.get("shop_key") and s.get("name")
+        ]
+        default_cfg = cls()
+        return cls(
+            node_id=str(raw.get("node_id") or default_cfg.node_id).strip(),
+            server_url=str(raw.get("server_url") or default_cfg.server_url).strip().rstrip("/"),
+            bit_api_url=str(raw.get("bit_api_url") or default_cfg.bit_api_url).strip().rstrip("/"),
+            schedule=sched,
+            chat=chat,
+            shops=shops,
+        )
+
+
+@dataclass
+class SecretsStore:
+    collector_api_token: str = ""
+    credentials: dict[str, dict[str, str]] = field(default_factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "collector_api_token": self.collector_api_token,
+            "credentials": self.credentials,
+        }
+
+    @classmethod
+    def from_dict(cls, raw: dict[str, Any]) -> SecretsStore:
+        creds: dict[str, dict[str, str]] = {}
+        for ref, pair in (raw.get("credentials") or {}).items():
+            if isinstance(pair, dict):
+                creds[str(ref)] = {
+                    "account": str(pair.get("account", "")),
+                    "password": str(pair.get("password", "")),
+                }
+        return cls(
+            collector_api_token=str(raw.get("collector_api_token", "")).strip(),
+            credentials=creds,
+        )
+
+
+def default_starter_config() -> CollectorConfig:
+    return CollectorConfig(
+        shops=[
+            ShopConfig(
+                shop_key="pdd:demo_shop_1",
+                platform="pdd",
+                name="澄川家居拼多多店",
+                shop_id="DEMO-PDD-01",
+                team="默认组",
+                bit_seq=1,
+                bit_name="拼多多-01",
+                credential_ref="pdd_1",
+                enabled=False,
+                chat_enabled=False,
+            ),
+            ShopConfig(
+                shop_key="tmall:demo_shop_2",
+                platform="tmall",
+                name="青石家居天猫旗舰店",
+                shop_id="",
+                team="默认组",
+                bit_seq=2,
+                bit_name="天猫-01",
+                credential_ref="tmall_2",
+                enabled=False,
+                chat_enabled=False,
+            ),
+            ShopConfig(
+                shop_key="douyin:demo_shop_3",
+                platform="douyin",
+                name="七澜家居抖店旗舰店",
+                shop_id="DEMO-DY-01",
+                team="默认组",
+                bit_seq=3,
+                bit_name="抖音-01",
+                credential_ref="douyin_3",
+                enabled=False,
+                chat_enabled=False,
+            ),
+        ]
+    )
+
+
+def load_config(path: Path = DEFAULT_CONFIG_PATH) -> CollectorConfig:
+    if not path.exists():
+        return default_starter_config()
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return CollectorConfig.from_dict(data)
+
+
+def save_config(path: Path, cfg: CollectorConfig) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(cfg.to_dict(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+
+def load_secrets(path: Path = DEFAULT_SECRETS_PATH) -> SecretsStore:
+    if not path.exists():
+        return SecretsStore()
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return SecretsStore.from_dict(data)
+
+
+def save_secrets(path: Path, secrets: SecretsStore) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    fd = os.open(str(tmp), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        os.write(fd, (json.dumps(secrets.to_dict(), ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+    finally:
+        os.close(fd)
+    os.chmod(tmp, 0o600)
+    tmp.replace(path)
+    os.chmod(path, 0o600)
+
+
+def _mask_account(account: str) -> str:
+    acc = account.strip()
+    if not acc:
+        return ""
+    if len(acc) <= 4:
+        return acc[0] + "***"
+    return acc[:3] + "****" + acc[-2:]
+
+
+def mask_secrets_for_ui(secrets: SecretsStore) -> dict[str, Any]:
+    token = secrets.collector_api_token
+    masked_token = (token[:4] + "****" + token[-4:]) if len(token) >= 10 else ("****" if token else "")
+    creds_out: dict[str, dict[str, Any]] = {}
+    for ref, pair in secrets.credentials.items():
+        acc = pair.get("account", "")
+        pwd = pair.get("password", "")
+        creds_out[ref] = {
+            "account_masked": _mask_account(acc),
+            "has_account": bool(acc),
+            "has_password": bool(pwd),
+        }
+    return {
+        "has_token": bool(token),
+        "token_masked": masked_token,
+        "credentials": creds_out,
+    }

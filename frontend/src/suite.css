@@ -1,0 +1,1046 @@
+/* 专题页的主导航和表格 */
+#app main.pageFrame:has(.suite) {
+  grid-template-rows: 3.05em minmax(0, 1fr);
+  padding: 0 1.05em 0.65em;
+  gap: 0.8em;
+}
+#app .pageFrame:has(.suite) .title {
+  border-bottom: 1px solid var(--hairline);
+  padding: 0;
+}
+#app .primaryTabs {
+  gap: 1.55em;
+  height: 100%;
+  margin-left: 0.55em;
+  padding: 0 0 0 0.65em;
+  border: 0;
+  white-space: nowrap;
+  align-items: stretch;
+}
+#app .primaryTabs a {
+  font-size: 1em;
+  letter-spacing: 0.01em;
+  border-bottom-width: 2.5px;
+}
+
+#app .suite {
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0.9em;
+  color: var(--body-ink);
+}
+#app .suite.hasShelf {
+  grid-template-rows: clamp(160px, 23.5%, 251px) minmax(0, 1fr);
+}
+#app .suite .detailPage {
+  padding: 0;
+  min-width: 0;
+  gap: 0.85em;
+}
+#app .suite.hasShelf .detailPage {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  overflow: hidden;
+}
+#app .suite .dataGrid {
+  min-width: 0;
+  align-self: stretch;
+  grid-column: 1/-1;
+  grid-row: 2;
+}
+#app .suite.hasShelf .detailPage > .ant-empty,
+#app .suite.hasShelf .detailPage > .ant-alert {
+  grid-column: 1/-1;
+  grid-row: 2;
+  justify-self: center;
+}
+#app .suite .gridTools {
+  gap: 0.7em;
+  justify-content: flex-end;
+  min-width: 0;
+}
+#app .suite .gridTools:first-child {
+  grid-column: 1/-1;
+  justify-content: flex-start;
+}
+#app .suite .gridTools .resultTotal {
+  margin-left: 0;
+  white-space: nowrap;
+  font-size: 0.88em;
+}
+#app .suite .gridTools:first-child .resultTotal {
+  margin-left: auto;
+}
+#app .suite .gridTools .ant-input-affix-wrapper {
+  max-width: 22em;
+  width: min(45%, 21em);
+  min-width: 11em;
+}
+#app .suite .gridTools .ant-btn,
+#app .suite .gridTools .ant-input-affix-wrapper,
+#app .suite .gridTools .ant-select {
+  font-size: max(0.9em, 12px);
+  height: 2.55em;
+}
+#app .suite .gridTools .ant-input {
+  font-size: inherit;
+}
+#app .suite .dataGrid .ant-table-cell {
+  font-size: clamp(12px, 0.96em, 16px);
+  padding: 0.78em 1.15em;
+  line-height: 1.48;
+}
+#app .suite .dataGrid .ant-table-thead th {
+  font-weight: 600;
+  color: #4a5969;
+  background: #f5f7fa;
+  padding-top: 0.69em;
+  padding-bottom: 0.69em;
+}
+#app .suite .dataGrid .ant-table-thead th:before {
+  display: none;
+}
+#app .suite .dataGrid .ant-table-content {
+  border: 1px solid #e6eaf0;
+  border-radius: 8px;
+  overflow: auto;
+}
+#app .suite .dataGrid .ant-table-container {
+  border: 0;
+}
+#app .suite .dataGrid .selectable:hover td {
+  background: #f3faf9;
+}
+#app .suite .dataGrid .shopname {
+  gap: 0.55em;
+  vertical-align: middle;
+}
+#app .suite .dataGrid .shopname img {
+  width: 1.35em;
+  height: 1.35em;
+}
+#app .suite .dataGrid tbody td:first-child {
+  font-weight: 500;
+}
+#app .suite .dataGrid td .comment {
+  font-size: 1.04em;
+  line-height: 1.7;
+}
+#app .suite .reviewShop {
+  gap: 0.26em;
+}
+#app .suite .reviewShop .shopname {
+  font-size: 0.89em;
+}
+#app .suite .type-reviews .dataGrid td:first-child {
+  width: 35%;
+}
+#app .suite .state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  color: #647384;
+}
+#app .suite .state:before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+#app .suite .st0 {
+  color: #b95520;
+}
+#app .suite .st1 {
+  color: #2671b3;
+}
+#app .suite .st2 {
+  color: #007a75;
+}
+#app .suite .tableModes,
+.trendControl {
+  display: flex;
+  align-items: center;
+  gap: 0.72em;
+}
+#app .suite .definition {
+  color: #78899a;
+  display: flex;
+  align-items: center;
+}
+#app .suite .ant-segmented-item-label {
+  font-size: max(0.89em, 12px);
+  padding: 0.23em 0.85em;
+  line-height: 1.84;
+  min-height: 0;
+}
+#app .suite .ant-segmented {
+  font-size: inherit;
+  background: #f2f4f7;
+  align-self: center;
+}
+#app .suite .ant-segmented-item-selected {
+  color: #006b6c;
+  font-weight: 600;
+}
+#app .suite .ant-pagination {
+  margin-top: 0.75em;
+}
+#app .suite .type-matrix .modelgrid th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+#app .suite .type-matrix .modelgrid td,
+#app .suite .type-matrix .modelgrid th {
+  padding: 1em 1.25em;
+}
+#app .suite .type-matrix .strongcell {
+  background: #eff9f7;
+  font-weight: 600;
+}
+#app .suite .type-trend .largeChart {
+  height: clamp(175px, 31%, 350px);
+}
+#app .suite .type-trend .trendControl {
+  justify-content: space-between;
+}
+#app .suite .type-trend .trendLegend {
+  justify-content: center;
+}
+
+/* 同一行分别展示量级、分布或趋势、关注对象 */
+.summaryShelf {
+  display: grid;
+  grid-template-columns: 1fr 1.23fr 1.15fr;
+  gap: 1em;
+  min-height: 0;
+}
+.summaryShelf > div {
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  border: 1px solid var(--hairline);
+  border-radius: 9px;
+  padding: 0.92em 1.23em;
+  overflow: hidden;
+}
+.suite .summaryShelf .sheetFacts {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1.07fr 1fr 1fr;
+  gap: 0.37em 0.6em;
+}
+#app .sheetFacts button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-width: 0;
+  line-height: 1.25;
+  gap: 0.12em;
+  padding: 0 0.15em;
+}
+#app .sheetFacts button:first-child {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 0.7em;
+  border-bottom: 1px solid var(--row-line);
+  padding-bottom: 0.45em;
+  margin-bottom: 0.1em;
+}
+.sheetFacts span {
+  display: flex;
+  align-items: center;
+  font-size: 0.9em;
+  color: #657181;
+  white-space: nowrap;
+}
+.sheetFacts span svg {
+  opacity: 0.65;
+}
+.sheetFacts button strong {
+  font-size: 1.23em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sheetFacts button:first-child strong {
+  font-size: 1.58em;
+  color: #006f70;
+  letter-spacing: -0.02em;
+}
+.sheetFacts .negative strong {
+  color: #c64f32;
+}
+.sheetFacts small {
+  font-size: 0.8em;
+  color: #778699;
+  justify-self: end;
+  white-space: nowrap;
+}
+.sheetFacts button:first-child span {
+  font-size: 1em;
+  font-weight: 600;
+  color: var(--ink);
+}
+.summaryShelf .shelfTitle {
+  grid-column: 1/-1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.3em;
+  margin-bottom: 0.45em;
+}
+#app .shelfTitle h2 {
+  font-size: 1.04em;
+  margin: 0;
+}
+.shelfTitle small,
+#app .shelfTitle button {
+  font-size: 0.82em;
+  color: var(--muted);
+}
+#app .shelfTitle button {
+  display: flex;
+  align-items: center;
+  color: #00777a;
+}
+.summaryShelf .shelfPlot {
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+.shelfPlot:has(.shelfRing) {
+  grid-template-columns: 38% 1fr;
+  gap: 0 6%;
+}
+.shelfRing {
+  position: relative;
+}
+.shelfRing .shelfDonut,
+.shelfRing > div:last-child {
+  position: absolute;
+  inset: 0;
+}
+.shelfRing > div:last-child {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+}
+.shelfRing b {
+  font-size: 1.24em;
+}
+.shelfRing small {
+  color: var(--muted);
+  margin-top: 0.2em;
+}
+.shelfBars {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  min-height: 0;
+}
+#app .shelfBars button {
+  display: grid;
+  grid-template-columns: 4.4em 1fr 6em 3.6em;
+  align-items: center;
+  gap: 0.6em;
+  line-height: 1.16;
+  flex: 1;
+  min-height: 0;
+  font-size: 0.9em;
+}
+#app .shelfBars.withRing button {
+  grid-template-columns: 0.62em 1fr auto 4em;
+}
+#app .shelfBars.withRing i {
+  height: 0.62em;
+  border-radius: 2px;
+}
+.shelfBars strong,
+.shelfBars small {
+  text-align: right;
+}
+.shelfBars strong {
+  font-weight: 600;
+}
+.shelfBars small {
+  font-size: 0.96em;
+  color: var(--muted);
+}
+.shelfBars button > div {
+  height: 0.51em;
+  background: #eff2f6;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.shelfBars button > div i {
+  height: 100%;
+  display: block;
+  border-radius: 3px;
+}
+.summaryShelf .shelfTop {
+  grid-template-rows: auto repeat(3, minmax(0, 1fr));
+}
+#app .shelfTop button {
+  display: flex;
+  gap: 0.7em;
+  align-items: center;
+  font-size: 0.94em;
+  line-height: 1.2;
+}
+#app .shelfTop button + button {
+  border-top: 1px solid var(--row-line);
+}
+.shelfTop .platform {
+  width: 1.33em;
+  height: 1.33em;
+}
+.shelfTop .place {
+  color: #778798;
+  font-size: 0.9em;
+  font-weight: 600;
+}
+.shelfTop .entity {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.shelfTop .entity small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.88em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.27;
+  margin-top: 0.12em;
+}
+.shelfTop svg {
+  color: #8d9ba7;
+}
+.shelfTop .ant-empty {
+  grid-row: 2/-1;
+}
+.summaryShelf .ant-empty {
+  align-self: center;
+  margin: 0;
+}
+.summaryShelf .ant-empty-image {
+  height: 3.1em;
+}
+#app .summaryShelf .ant-empty-description {
+  font-size: 0.9em;
+}
+#app .suite.singleView .detailPage {
+  flex: 1;
+}
+@media (max-width: 1430px) {
+  .sheetFacts small {
+    display: none;
+  }
+  #app .suite .ant-segmented-item-label {
+    padding: 0.23em 0.6em;
+  }
+  .summaryShelf > div {
+    padding: 0.68em 0.94em;
+  }
+}
+@media (max-height: 800px) {
+  #app .suite .dataGrid .ant-table-cell {
+    padding: 0.56em 0.9em;
+  }
+  .summaryShelf > div {
+    padding: 0.62em 1em;
+  }
+}
+
+/* 诊断清单与依据 */
+#app .suite .type-diagnose {
+  overflow: hidden;
+}
+#app .suite .desk {
+  display: grid;
+  grid-template-columns: minmax(320px, 34%) minmax(0, 1fr);
+  gap: 1em;
+  min-height: 0;
+  flex: 1;
+  height: 100%;
+}
+.desk > div {
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  min-height: 0;
+  overflow: hidden;
+}
+.digest {
+  display: flex;
+  flex-direction: column;
+}
+.digestHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.2em 1.25em;
+  border-bottom: 1px solid var(--hairline);
+}
+.digestHead b {
+  font-size: 1.11em;
+}
+.digestHead b span {
+  color: #00777a;
+  margin-left: 0.3em;
+}
+.digestHead small,
+.caseHeading small,
+.evidenceTitle span {
+  font-size: 0.91em;
+  color: #607082;
+}
+.digestList {
+  overflow: auto;
+  scrollbar-width: thin;
+  flex: 1;
+  padding: 0 0.68em 0.38em;
+}
+#app .digestList button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.48em 1.1em;
+  padding: 1.06em 0.9em;
+  border-bottom: 1px solid var(--row-line);
+}
+#app .digestList button.chosen {
+  background: #f0f8f8;
+  box-shadow: inset 3px 0 #008680;
+  border-radius: 6px;
+  border-color: transparent;
+  margin-top: 0.5em;
+  color: #10373e;
+}
+#app .digestList button strong {
+  font-size: 1em;
+  font-weight: 500;
+  line-height: 1.55;
+}
+#app .digestList button.chosen strong {
+  font-weight: 600;
+}
+.digestList button > svg {
+  grid-column: 2;
+  grid-row: 1/3;
+  color: #97a3b0;
+}
+.digestList .chosen > svg {
+  color: #00777a;
+}
+.kind {
+  display: flex;
+  align-items: center;
+  gap: 0.48em;
+  font-size: 0.9em;
+  font-weight: 500;
+  color: #466c93;
+}
+.kind.urgent {
+  color: #ba4e2f;
+}
+.kind.growth {
+  color: #047963;
+}
+.evidence {
+  display: flex;
+  flex-direction: column;
+  gap: 1.65em;
+  padding: 2em 2.15em;
+}
+.caseHeading,
+.nextStep,
+.evidenceTitle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1em;
+}
+#app .caseHeading h2 {
+  margin: 0.48em 0 0;
+  font-size: 1.55em;
+  letter-spacing: 0.01em;
+  line-height: 1.45;
+}
+.caseHeading .shopname {
+  vertical-align: middle;
+}
+.caseHeading .ant-btn,
+.nextStep .ant-btn {
+  flex: none;
+}
+.caseNumbers {
+  display: flex;
+  align-items: center;
+  background: #f7f9fb;
+  padding: 1.28em 0;
+  border-radius: 8px;
+}
+.caseNumbers > div {
+  flex: 1;
+  min-width: 0;
+  padding: 0 1.3em;
+}
+.caseNumbers > div + div {
+  border-left: 1px solid #dee5ea;
+}
+.caseNumbers span {
+  display: block;
+  color: #586879;
+  font-size: 0.91em;
+}
+.caseNumbers b {
+  display: block;
+  margin-top: 0.35em;
+  font-size: 1.4em;
+  font-weight: 600;
+}
+.evidenceTitle b {
+  font-size: 1.08em;
+}
+.evidencePlot,
+.evidenceRows {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#app .evidenceRows button {
+  display: grid;
+  width: 100%;
+  align-items: center;
+  grid-template-columns: 1fr 1.5fr auto 1.5em;
+  gap: 1em;
+  line-height: 1.55;
+  padding: 1em;
+  border-bottom: 1px solid #eef1f5;
+}
+.evidenceRows button span {
+  color: #536477;
+}
+.evidenceRows button b {
+  font-weight: 500;
+}
+.nextStep {
+  padding-top: 1.35em;
+  border-top: 1px solid var(--hairline);
+}
+.nextStep b {
+  display: flex;
+  gap: 0.46em;
+  align-items: center;
+  color: #00777a;
+}
+#app .nextStep p {
+  font-size: 1em;
+  line-height: 1.68;
+  margin: 0.45em 0 0;
+}
+@media (max-height: 820px) {
+  .evidence {
+    gap: 1.12em;
+    padding: 1.4em 1.7em;
+  }
+  #app .digestList button {
+    padding: 0.83em 0.9em;
+    gap: 0.34em 0.6em;
+  }
+  .digestHead {
+    padding: 0.95em 1em;
+  }
+  .caseNumbers {
+    padding: 1em 0;
+  }
+}
+
+/* 经营诊断顶部切换与专项看板（差评 · 评分 · 商品异常） */
+.diagWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85em;
+  min-height: 0;
+  flex: 1;
+  height: 100%;
+}
+.diagSwitch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  flex: none;
+}
+.diagMeta {
+  display: flex;
+  align-items: center;
+  gap: 1.25em;
+  font-size: 0.9em;
+  color: #5b6d7e;
+}
+.diagMeta b {
+  color: #163742;
+  font-weight: 600;
+}
+.diagBoards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1em;
+  min-height: 0;
+  flex: 1;
+}
+.diagBoards .tile {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  padding: 0 1.25em;
+  background: var(--surface);
+  overflow: hidden;
+}
+.diagBoards .tilehead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+  height: 3.1em;
+  flex: none;
+  border-bottom: 1px solid var(--row-line);
+}
+.diagBoards .tilehead h2 {
+  font-size: 1.06em;
+  font-weight: 600;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+}
+.diagBoards .tilehead .countHot {
+  font-size: 0.82em;
+  font-weight: 600;
+  color: #a83c24;
+}
+.diagBoards .link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.88em;
+  font-weight: 500;
+  color: #00777a;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.diagBoards .link:hover {
+  text-decoration: underline;
+}
+.diagBoards .miniFoot {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  height: 2.65em;
+  flex: none;
+  border-top: 1px solid var(--row-line);
+  font-size: 0.86em;
+  color: #607082;
+}
+.diagBoards .miniFoot .spacer {
+  flex: 1;
+}
+.diagBoards .truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.diagBoards .emptyMsg,
+.diagBoards .noBase {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  color: #657584;
+  font-size: 0.92em;
+}
+.diagBoards .noTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  font-weight: 600;
+  color: #2f5561;
+  font-size: 1.08em;
+}
+.diagBoards .ringblock {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9em;
+  padding: 0.9em 0;
+}
+.diagBoards .circlebox {
+  position: relative;
+  flex: 0 0 46%;
+  min-height: 150px;
+}
+.diagBoards .wheel {
+  width: 100%;
+  height: 100%;
+}
+.diagBoards .centerTxt {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  gap: 0.2em;
+}
+.diagBoards .centerTxt b {
+  font-size: 1.55em;
+}
+.diagBoards .centerTxt span {
+  font-size: 0.86em;
+  color: #607082;
+}
+.diagBoards .rlegend {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  min-height: 0;
+}
+.diagBoards .rlegend button {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  width: 100%;
+  padding: 0.45em 0.5em;
+  border-radius: 6px;
+  font-size: 0.94em;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.diagBoards .rlegend button:hover {
+  background: #f2f7f8;
+}
+.diagBoards .rlegend i {
+  width: 0.65em;
+  height: 0.65em;
+  border-radius: 50%;
+  flex: none;
+}
+.diagBoards .rlegend span:nth-child(2) {
+  flex: 1;
+  text-align: left;
+}
+.diagBoards .rlegend span:last-child {
+  min-width: 3.8em;
+  text-align: right;
+  color: #607082;
+}
+.diagBoards .movement {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  padding: 0.8em 0 0.4em;
+  font-size: 0.86em;
+  color: #607082;
+}
+.diagBoards .movement .spacer {
+  flex: 1;
+}
+.diagBoards .movement .loss {
+  color: #c64b34;
+  font-weight: 600;
+}
+.diagBoards .movement .gain {
+  color: #09815e;
+  font-weight: 600;
+}
+.diagBoards .scorelist {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+}
+.diagBoards .scrow {
+  display: grid;
+  grid-template-columns: 1.35em minmax(0, 1fr) auto 3.2em 4.2em;
+  align-items: center;
+  gap: 0.42em;
+  padding: 0.55em 0.35em;
+  border-radius: 6px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--row-line);
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.9em;
+}
+.diagBoards .scrow > span:nth-child(2) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.diagBoards .scrow > span:nth-child(3) {
+  white-space: nowrap;
+}
+.diagBoards .scrow:last-child {
+  border-bottom: 0;
+}
+.diagBoards .scrow:hover {
+  background: #f2f7f8;
+}
+.diagBoards .scrow .platform {
+  width: 1.35em;
+  height: 1.35em;
+}
+.diagBoards .scrow .scItem {
+  display: block;
+  font-size: 0.82em;
+  color: #647486;
+  margin-top: 0.2em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.diagBoards .scrow .spark {
+  width: 100%;
+  height: 28px;
+}
+.diagBoards .productBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7em;
+  padding: 0.75em 0;
+}
+.diagBoards .plotPart {
+  flex: 0 0 46%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--row-line);
+  padding-bottom: 0.6em;
+}
+.diagBoards .productFocus {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font-weight: 600;
+  font-size: 0.98em;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+  color: var(--ink);
+}
+.diagBoards .productFocus:hover {
+  color: #00777a;
+}
+.diagBoards .plotShop {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  font-size: 0.84em;
+  color: #607082;
+  margin-top: 0.2em;
+}
+.diagBoards .plotShop .platform {
+  width: 1.15em;
+  height: 1.15em;
+}
+.diagBoards .plotV {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-size: 1.18em;
+  font-weight: 600;
+  margin: 0.25em 0;
+}
+.diagBoards .plotV strong {
+  font-size: 0.72em;
+}
+.diagBoards .itemPlot {
+  flex: 1;
+  min-height: 80px;
+}
+.diagBoards .plotHint {
+  font-size: 0.8em;
+  color: #6c7c8c;
+}
+.diagBoards .lossList {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+}
+.diagBoards .lossList button {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0.45em 0.5em;
+  border-radius: 6px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.9em;
+}
+.diagBoards .lossList button:hover {
+  background: #f2f7f8;
+}
+.diagBoards .lossList button.picked {
+  background: #eff8f7;
+  box-shadow: inset 3px 0 #00807d;
+}
+.diagBoards .lossList .platform {
+  width: 1.3em;
+  height: 1.3em;
+  flex: none;
+}
+.diagBoards .lossList .identity {
+  flex: 1;
+  min-width: 0;
+}
+.diagBoards .lossList .identity b,
+.diagBoards .lossList .identity small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.diagBoards .lossList .identity small {
+  font-size: 0.84em;
+  color: #647486;
+}
+.diagBoards .badInk {
+  color: #c64b34;
+}
+.diagBoards .goodInk {
+  color: #09815e;
+}

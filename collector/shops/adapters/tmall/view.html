@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>天猫 · 店铺采集明细</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1c3036;background:#f5f7f6;font:14px/1.6 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}header{background:#103d3b;color:#fff;padding:18px 3%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}h1,h2,p{margin:0}h1{font-size:21px}h2{font-size:19px}small{color:#a6dbcc;font-size:13px}.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0}.bar span{color:#58706f}main{margin:16px 3%}select,input{height:38px;padding:6px 12px;background:white;border:1px solid #c7d6d5;border-radius:6px;font:inherit;max-width:100%}select{min-width:220px}input{flex:1;min-width:150px}.frame{max-height:calc(100vh - 245px);min-height:250px;overflow:auto;background:white;border:1px solid #dae1dd;border-radius:8px}table{border-spacing:0;width:100%;text-align:left}th,td{padding:10px 14px;border-bottom:1px solid #e7ecea;vertical-align:top;white-space:pre-line}th{position:sticky;top:0;background:#e3eeea;color:#17463e;cursor:pointer;white-space:nowrap}td{min-width:110px;max-width:440px;overflow-wrap:anywhere}td:first-child{min-width:150px;font-weight:550;color:#15453e}tr:hover{background:#f0f8f6}p{color:#685134;background:#fff4df;padding:8px 13px;margin:12px 0;border-left:3px solid #cb8b30}footer{color:#5e7273;margin-top:10px;font-size:13px}strong{color:#9d402b} @media(max-width:720px){.frame{max-height:56vh}td{font-size:13px}header{padding:12px}}
+</style>
+<header><div><h1 id="title"></h1><small id="meta"></small></div><b>天猫　/　店铺监控</b></header>
+<main><div class="bar"><select aria-label="数据表"></select><input placeholder="搜索商品 ID、规格、评价或状态" aria-label="搜索"><span id="count"></span></div>
+<p id="note"></p><div class="frame"><table><thead></thead><tbody></tbody></table></div><footer>北京时间 · 点击表头排序 · 空值表示未取到或不适用。不同统计期间请分开使用。商品推广归因交易额与货款结算分开核对。</footer></main>
+<script>
+const {index,tables}=/*DATA*/;
+const $=x=>document.querySelector(x),sel=$('select'),q=$('input')
+$('#title').textContent=index.店铺+'　'+index.浏览器环境+(index.业务日?'　日报 · '+index.业务日:'')
+$('#meta').textContent=index.开始时间+' — '+(index.结束时间||'未完成')+'　·　只读采集'
+for(let k of new Set(['昨日经营汇总','数据核对','商品排行·明细','采集清单',...Object.keys(tables)]))if(tables[k])sel.add(new Option(k,k))
+let sort='',sign=1
+function show(){
+ const k=sel.value,all=tables[k],cols=[...new Set(all.flatMap(Object.keys))],part=index.任务[k.split('·')[0]]
+ const rows=all.filter(r=>Object.values(r).join(' ').toLowerCase().includes(q.value.trim().toLowerCase()))
+ if(sort)rows.sort((a,b)=>sign*String(a[sort]??'').localeCompare(String(b[sort]??''),'zh-CN',{numeric:true}))
+ $('#count').textContent=rows.length+' / '+all.length+' 条'
+ const notes={'昨日经营汇总':'按生意参谋日表展示。按支付时间和按完结时间统计的退款分别列示。千牛与生意参谋的客单价分别保留，差异见数据核对。','数据核对':'按商品求和核对金额与件数。不同商品的访客可能重叠，不相加。','商品排行·明细':'生意参谋昨日商品排行。商品成功退款与按完结时间统计的店铺退款核对。','采集清单':'按北京时间上一自然日取数。店铺以平台和店名核验，4 号是比特环境编号。'}
+ $('#note').textContent=(index.中止?'采集中止：'+index.中止+'　':'')+(notes[k]||[part?.结束,part?.说明?.join(' / ')||'请以表内统计期为准'].join('　'))
+ const head=$('thead'),body=$('tbody');head.replaceChildren();body.replaceChildren();const tr=head.insertRow()
+ for(const col of cols){let t=document.createElement('th');t.textContent=col+(sort===col?(sign===1?' ↑':' ↓'):'');t.onclick=()=>{sign=sort===col?-sign:1;sort=col;show()};tr.append(t)}
+ for(const r of rows){const tr=body.insertRow();for(const c of cols){let cell=tr.insertCell();cell.textContent=r[c]===true?'是':r[c]===false?'否':r[c]??'—';if(/缺权限|未完成|停止/.test(r[c]))cell.style.color='#ae4227'}}
+ $('.frame').scrollTo(0,0)
+}
+sel.onchange=()=>{sort='';q.value='';show()};q.oninput=show;show()
+</script></html>

@@ -1,0 +1,60 @@
+{
+  "node_id": "collector-office-01",
+  "server_url": "http://127.0.0.1:8005",
+  "bit_api_url": "http://127.0.0.1:54345",
+  "schedule": {
+    "timezone": "Asia/Shanghai",
+    "start_hour": 10,
+    "cutoff_hhmm": "2355",
+    "poll_interval_seconds": 600,
+    "heartbeat_interval_seconds": 60,
+    "auto_open_window": true,
+    "max_concurrency": 2,
+    "shop_stagger_seconds": 15
+  },
+  "chat": {
+    "enabled": true,
+    "lookback_days": 1,
+    "batch_size_per_run": 20,
+    "partial_poll_interval_seconds": 180,
+    "upload_chunk_size": 50
+  },
+  "shops": [
+    {
+      "shop_key": "pdd:demo_shop_1",
+      "platform": "pdd",
+      "name": "澄川家居拼多多店",
+      "shop_id": "DEMO-PDD-01",
+      "team": "运营一组",
+      "bit_seq": 1,
+      "bit_name": "拼多多-01",
+      "credential_ref": "pdd_1",
+      "enabled": true,
+      "chat_enabled": true
+    },
+    {
+      "shop_key": "tmall:demo_shop_2",
+      "platform": "tmall",
+      "name": "青石家居天猫旗舰店",
+      "shop_id": "",
+      "team": "运营二组",
+      "bit_seq": 2,
+      "bit_name": "天猫-01",
+      "credential_ref": "tmall_2",
+      "enabled": true,
+      "chat_enabled": true
+    },
+    {
+      "shop_key": "douyin:demo_shop_3",
+      "platform": "douyin",
+      "name": "七澜家居抖店旗舰店",
+      "shop_id": "DEMO-DY-01",
+      "team": "运营三组",
+      "bit_seq": 3,
+      "bit_name": "抖音-01",
+      "credential_ref": "douyin_3",
+      "enabled": true,
+      "chat_enabled": true
+    }
+  ]
+}

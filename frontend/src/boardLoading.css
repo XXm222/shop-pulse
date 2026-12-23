@@ -1,0 +1,314 @@
+#app .loadStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.68em;
+  color: #00777a;
+  font-size: 0.92em;
+  white-space: nowrap;
+  font-weight: 500;
+}
+#app .loadStatus .loadingPulse {
+  height: 1.14em;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+#app .loadingPulse i {
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleY(0.62);
+}
+#app .loadingPulse i:nth-child(2) {
+  animation-delay: -0.53s;
+  transform: scaleY(1);
+}
+#app .loadingPulse i:nth-child(3) {
+  animation-delay: -0.39s;
+  transform: scaleY(0.8);
+}
+#app .loadingPulse i:nth-child(4) {
+  animation-delay: -0.25s;
+  transform: scaleY(0.45);
+}
+#app .boardRefresh {
+  width: 2.3em;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#app .boardRefresh:disabled {
+  color: #138583;
+  background: #f5f9fa;
+}
+#app .ghostSurface {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #e3eaee;
+  background: white;
+  border-radius: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+#app .ghostSurface i {
+  display: block;
+  flex: none;
+  height: 0.67em;
+  background: #edf2f5;
+  border-radius: 0.3em;
+}
+#app .ghostSurface::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    104deg,
+    transparent 23%,
+    rgba(255, 255, 255, 0.1) 31%,
+    rgba(255, 255, 255, 0.83) 50%,
+    transparent 77%
+  );
+  transform: translateX(-105%);
+}
+.ghostRow {
+  display: grid;
+  min-height: 0;
+  min-width: 0;
+  gap: var(--gap);
+}
+.ghostKPIs,
+.ghostBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0.7em 0;
+}
+.ghostKPIs > div {
+  flex: 1;
+  padding: 0 1.1em;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  height: 100%;
+  gap: 0.27em;
+}
+.ghostKPIs > div + div {
+  border-left: 1px solid #edf0f3;
+}
+#app .ghostKPIs i:nth-child(1) {
+  width: 57%;
+}
+#app .ghostKPIs i:nth-child(2) {
+  height: 1.34em;
+  width: 80%;
+  background: #e2ebee;
+}
+#app .ghostKPIs i:nth-child(3) {
+  width: 64%;
+  height: 0.56em;
+}
+#app .ghostBottom i {
+  width: 10%;
+}
+.ghostCard {
+  display: flex;
+  flex-direction: column;
+  padding: 0.95em 1.07em 0.7em;
+  gap: 0.9em;
+}
+.ghostHeader,
+.ghostFoot,
+.ghostList > div {
+  display: flex;
+  align-items: center;
+  gap: 0.76em;
+}
+.ghostHeader,
+.ghostFoot {
+  justify-content: space-between;
+}
+#app .ghostHeader i:first-child {
+  height: 0.94em;
+  background: #e1eaee;
+  width: 31%;
+}
+.ghostHeader i:last-child {
+  width: 18%;
+}
+.ghostContent {
+  display: flex;
+  align-items: center;
+  gap: 6%;
+  min-height: 0;
+  flex: 1;
+}
+.ghostList,
+.ghostBars {
+  display: flex;
+  height: 100%;
+  flex: 1;
+  justify-content: space-around;
+}
+.ghostList {
+  flex-direction: column;
+}
+#app .ghostList i:first-child {
+  width: 1.12em;
+  height: 1.12em;
+  background: #e1edef;
+}
+#app .ghostList i:last-child {
+  margin-left: auto;
+  width: 18%;
+}
+.ghostRing {
+  width: 32%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, white 69%, transparent 71%),
+    conic-gradient(#d8e8eb 0 38%, #edf2f5 38% 100%);
+}
+.ghostFoot {
+  padding-top: 0.64em;
+  border-top: 1px solid #eef2f5;
+}
+#app .ghostFoot i {
+  width: 39%;
+  height: 0.55em;
+}
+#app .ghostFoot i:last-child {
+  width: 14%;
+}
+.ghostBars {
+  align-items: end;
+  min-height: 0;
+}
+#app .ghostBars i {
+  width: 12%;
+}
+.ghostCard svg {
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+}
+.ghostSheet {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  padding: 1.4em;
+}
+#app .ghostSheet i {
+  height: 2.1em;
+}
+#app main.screen,
+#app main.industryFrame,
+#app main.pageFrame {
+  position: relative;
+}
+#app main[aria-busy='true']::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, #008481, #77d0cb, transparent) left center/40% 100%
+    no-repeat;
+}
+@keyframes boardSweep {
+  to {
+    transform: translateX(105%);
+  }
+}
+@keyframes boardPulse {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+@keyframes boardProgress {
+  0% {
+    background-position: -70% center;
+  }
+  100% {
+    background-position: 170% center;
+  }
+}
+@keyframes boardReveal {
+  from {
+    opacity: 0.15;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes boardGrow {
+  from {
+    transform: scaleX(0.05);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes boardTurn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #app .ghostSurface::after {
+    animation: boardSweep 1.45s ease-in-out infinite;
+  }
+  #app .loadingPulse i {
+    animation-name: boardPulse;
+    animation-duration: 0.84s;
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+  }
+  #app main[aria-busy='true']::after {
+    animation: boardProgress 1.25s ease-in-out infinite;
+  }
+  #app .boardRefresh:disabled svg {
+    animation: boardTurn 0.9s linear infinite;
+  }
+  #app .screen > .metrics,
+  #app .screen > .screenRow:not(.ghostRow),
+  #app .screen > .bottomStrip,
+  #app .market > .mKPIs,
+  #app .market > :is(.marketUpper, .marketLower, .marketExtra, .marketBottom):not(.ghostRow) {
+    animation: boardReveal 0.38s cubic-bezier(0.18, 0.72, 0.29, 1) backwards;
+  }
+  #app .screen > .commandRow:not(.ghostRow),
+  #app .market > .marketUpper:not(.ghostRow) {
+    animation-delay: 45ms;
+  }
+  #app .screen > .monitorRow:not(.ghostRow),
+  #app .market > .marketLower:not(.ghostRow) {
+    animation-delay: 90ms;
+  }
+  #app .screen > .responseRow:not(.ghostRow),
+  #app .market > .marketExtra:not(.ghostRow) {
+    animation-delay: 135ms;
+  }
+  #app .screen > .bottomStrip,
+  #app .market > .marketBottom {
+    animation-delay: 175ms;
+  }
+  #app .market :is(.demandRows, .mentions, .titleWords) button > div {
+    animation: boardGrow 0.45s ease-out 0.12s backwards;
+    transform-origin: left;
+  }
+}

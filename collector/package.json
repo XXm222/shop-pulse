@@ -1,0 +1,9 @@
+{
+  "name": "shop-pulse-collector",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "dependencies": {
+    "playwright-core": "^1.51.0"
+  }
+}

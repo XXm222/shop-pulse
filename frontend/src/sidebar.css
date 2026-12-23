@@ -1,0 +1,197 @@
+#app[data-nav='wide'] {
+  --left: clamp(158px, 12.3em, 190px);
+}
+#app[data-nav='mini'] {
+  --left: clamp(46px, 3.65em, 60px);
+}
+#app > header {
+  background: var(--surface);
+  box-shadow: inset 0 -1px var(--hairline);
+  padding-left: 0;
+  gap: 0.72em;
+}
+#app .foldButton {
+  color: #345761;
+  border-radius: 6px;
+  flex: none;
+  width: 2.55em;
+  height: 2.55em;
+  margin-left: calc((clamp(46px, 3.97em, 68px) - 2.55em) / 2);
+  margin-right: 0.15em;
+}
+#app .foldButton svg {
+  width: 1.62em;
+  height: 1.62em;
+}
+#app .foldButton:hover,
+#app .foldButton:focus-visible {
+  color: #006c70;
+  background: var(--hover);
+}
+#app #businessNav {
+  background: var(--surface);
+  padding: 0.38em 0.48em 0.38em;
+  gap: 0.3em;
+  align-items: stretch;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+}
+#app #businessNav .navGroup {
+  flex: none;
+}
+#app #businessNav .navGroup:last-child {
+  margin-top: auto;
+}
+#app .navLine {
+  display: flex;
+  height: 3.35em;
+  align-items: center;
+  color: var(--muted-ink);
+  border-radius: 7px;
+}
+#app .navLine:hover {
+  background: var(--hover);
+}
+#app .navLine.selected {
+  box-shadow: inset 3px 0 var(--primary);
+  border-radius: 2px;
+  background: var(--surface);
+  color: #006d70;
+}
+#app #businessNav a.nav {
+  text-decoration: none;
+  flex: 1;
+  height: 100%;
+  font-size: 1.03em;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 0.73em;
+  color: inherit;
+  padding-left: 0.83em;
+  background: transparent;
+  font-weight: 500;
+}
+#app #businessNav a.nav svg {
+  width: 1.38em;
+  height: 1.38em;
+}
+#app #businessNav a.nav.active {
+  font-weight: 600;
+}
+#app #businessNav a.nav::before {
+  content: none;
+}
+#app[data-nav='mini'] #businessNav {
+  padding-inline: 0.35em;
+}
+#app[data-nav='mini'] #businessNav a.nav {
+  padding: 0;
+  justify-content: center;
+}
+#app[data-nav='mini'] #businessNav .navLine {
+  height: 3.1em;
+}
+#app[data-nav='mini'] #businessNav .nav svg {
+  width: 1.52em;
+  height: 1.52em;
+}
+#app #businessNav :focus-visible {
+  outline: 2px solid #00777a;
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #app[data-nav='wide'] .navLine span {
+    animation: appearLabel 0.18s ease-out;
+  }
+  @keyframes appearLabel {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+#app #businessNav .monitorToggle {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+  height: 3.28em;
+  width: 100%;
+  padding: 0 0.75em;
+  font-size: 1.04em;
+  font-weight: 600;
+  color: var(--body-ink);
+  border-radius: 6px;
+}
+#app .monitorToggle:hover {
+  background: var(--hover);
+}
+#app #businessNav .monitorToggle.selected {
+  color: var(--primary);
+  box-shadow: inset 3px 0 var(--primary);
+}
+#app .monitorToggle svg {
+  width: 1.38em;
+  height: 1.38em;
+}
+#app .monitorToggle svg.groupChevron {
+  margin-left: auto;
+  width: 1.05em;
+  height: 1.05em;
+  color: var(--muted-ink);
+}
+#app .monitorToggle[aria-expanded='false'] .groupChevron {
+  transform: rotate(-90deg);
+}
+#app .navChildren:not([hidden]) {
+  display: grid;
+  gap: 0.18em;
+  margin-top: 0.15em;
+}
+#app[data-nav='wide'] #businessNav .navChildren {
+  margin-left: 1.48em;
+  border-left: 1px solid var(--hairline);
+}
+#app[data-nav='wide'] .navChildren .navLine {
+  height: 3.12em;
+  margin-left: -1px;
+}
+#app[data-nav='wide'] #businessNav .navChildren a.nav {
+  padding-left: 1.16em;
+  font-size: 0.98em;
+  gap: 0.7em;
+}
+#app[data-nav='wide'] #businessNav .navChildren a.nav svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+#app[data-nav='mini'] #businessNav .monitorToggle {
+  position: relative;
+  padding: 0;
+  justify-content: center;
+  height: 3em;
+}
+#app[data-nav='mini'] .monitorToggle svg.groupChevron {
+  position: absolute;
+  right: 0;
+  bottom: 0.35em;
+  width: 0.85em;
+  height: 0.85em;
+}
+#app[data-nav='mini'] .navChildren {
+  border-top: 1px solid var(--hairline);
+  padding-top: 0.25em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #app .monitorToggle .groupChevron {
+    transition: transform 0.15s ease;
+  }
+}
+
+/* Keep all 21 entries visible when the three business groups are expanded. */
+#app #businessNav:has(#rdSections:not([hidden])):has(#shopSections:not([hidden])):has(#industrySections:not([hidden])) :is(.navLine, .monitorToggle) {
+  height: min(3.12em, calc((var(--vh) - 9.9em) / 21));
+}

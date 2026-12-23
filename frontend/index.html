@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <link rel="icon" href="data:," />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ShopPulse · 多平台电商监控与客服质检</title>
+    <style id="bootStyles">
+      #boardBoot {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        font:
+          600 17px system-ui,
+          sans-serif;
+        color: #20323c;
+        background: #fff;
+      }
+      #boardBoot span {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: 28px;
+      }
+      #boardBoot i {
+        display: block;
+        width: 5px;
+        height: 100%;
+        background: #008080;
+        border-radius: 3px;
+        transform: scaleY(0.6);
+      }
+      #boardBoot i:nth-child(2) {
+        animation-delay: -0.54s;
+        transform: scaleY(1);
+      }
+      #boardBoot i:nth-child(3) {
+        animation-delay: -0.4s;
+        transform: scaleY(0.8);
+      }
+      #boardBoot i:nth-child(4) {
+        animation-delay: -0.26s;
+        transform: scaleY(0.48);
+      }
+      @keyframes bootBeat {
+        0%,
+        100% {
+          opacity: 0.46;
+          transform: scaleY(0.3);
+        }
+        50% {
+          opacity: 1;
+          transform: scaleY(1);
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #boardBoot i {
+          animation-name: bootBeat;
+          animation-duration: 0.85s;
+          animation-iteration-count: infinite;
+          animation-timing-function: ease-in-out;
+        }
+      }
+    </style>
+  </head>
+  <body style="margin: 0; background: #fff">
+    <div id="app">
+      <div id="boardBoot" role="status" aria-label="正在打开看板">
+        <span><i></i><i></i><i></i><i></i></span>ShopPulse
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

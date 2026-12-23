@@ -1,0 +1,947 @@
+/* Match the shared shop header, page toolbar, navigation and responsive type scale. */
+#app .suite.qcDesk {
+  --qcLine: var(--hairline);
+  --qcMuted: var(--muted-ink);
+  --qcTitle: var(--body-ink);
+  --qcPad: 1.05em;
+  grid-template-rows: 5.6em minmax(0, 1fr);
+}
+.qcDesk .ant-btn {
+  box-shadow: none;
+  font-size: max(0.94em, 12px);
+}
+#app .qcAction:not(:disabled) {
+  color: var(--primary);
+  border-color: #afd0d1;
+  font-weight: 550;
+}
+.qcDesk :is(h2, h3, h4, p) {
+  margin: 0;
+  line-height: 1.5;
+}
+.qcDesk :is(h2, h3, h4, b) {
+  color: var(--qcTitle);
+  font-weight: 600;
+}
+.qcDesk time,
+.qcDesk small {
+  color: var(--qcMuted);
+  font-size: 0.89em;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.qcDesk button:focus-visible {
+  outline: 2px solid #087c80;
+  outline-offset: -2px;
+}
+.qcPanel {
+  background: var(--surface);
+  border: 1px solid var(--qcLine);
+  border-radius: 9px;
+  min-width: 0;
+  min-height: 0;
+}
+.qcMetrics button > div,
+.qcHeading,
+.qcMeta,
+.qcShop,
+.qcTags,
+.qcBottom,
+.qcBadges,
+.qcChatInfo,
+.qcToggle,
+.qcWho,
+.qcBubble strong,
+.qcScript,
+.qcReview h4 {
+  display: flex;
+  align-items: center;
+  gap: 0.52em;
+}
+.qcMetrics svg {
+  width: 1.15em;
+  height: 1.15em;
+}
+.qcMetrics button > div {
+  align-items: baseline;
+}
+.qcMetrics button:first-child b,
+.qcMetrics button:last-child b {
+  color: var(--primary);
+}
+.qcMetrics button:nth-child(2) b {
+  color: #cb570d;
+}
+.qcMetrics button:nth-child(3) b {
+  color: #d27815;
+}
+.qcMetrics button:nth-child(4) b {
+  color: #182330;
+}
+.qcMetrics small {
+  font-size: 0.92em;
+}
+.qcPanes {
+  display: grid;
+  grid-template-columns: minmax(0, 25.8fr) minmax(0, 38.5fr) minmax(0, 35.7fr);
+  min-height: 0;
+  gap: 0.9em;
+}
+.qcPanel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-inline: var(--qcPad);
+}
+.qcHeading {
+  height: 3.45em;
+  flex: none;
+  gap: 0.57em;
+  color: var(--qcMuted);
+}
+.qcHeading h2,
+.qcReview h4 {
+  font-size: 1.09em;
+  margin: 0;
+  color: var(--qcTitle);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.qcHeading h2 {
+  margin-right: auto;
+}
+.qcHeading > .ant-btn {
+  color: var(--qcMuted);
+}
+.qcScroll {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #dbe4e6 transparent;
+  overscroll-behavior: contain;
+}
+.qcScroll::-webkit-scrollbar {
+  width: 5px;
+}
+.qcScroll::-webkit-scrollbar-thumb {
+  background: #dbe4e6;
+  border-radius: 4px;
+}
+.qcFallback {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 128px;
+  gap: 10px;
+  font-size: 0.94em;
+  color: var(--qcMuted);
+}
+.qcBottom {
+  border-top: 1px solid var(--qcLine);
+  justify-content: space-between;
+  flex: none;
+  height: 4.1em;
+}
+.qcBottom .ant-btn {
+  height: 2.45em;
+  font-size: max(0.94em, 12px);
+  font-weight: 550;
+}
+.qcBottom .ant-btn-primary {
+  padding-inline: 1.45em;
+}
+.qcSearch {
+  font-size: max(0.9em, 12px);
+  height: 2.55em;
+  flex: none;
+}
+.qcSearch .ant-input-prefix {
+  color: #6b7584;
+  margin-right: 8px;
+}
+.qcFilter {
+  width: 214px;
+  display: grid;
+  gap: 10px;
+}
+.qcTabs {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 4px;
+  border-bottom: 1px solid var(--qcLine);
+  height: 3em;
+}
+#app .qcTabs button {
+  flex: 1;
+  text-align: center;
+  white-space: nowrap;
+  font-size: 1em;
+  font-weight: 500;
+  line-height: 1.2;
+}
+#app .qcTabs button[aria-pressed='true'] {
+  color: var(--primary);
+  box-shadow: inset 0 -3px var(--primary);
+  font-weight: 600;
+}
+#app .qcClear {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #eff8f8;
+  color: #006e71;
+  margin: 6px 0 0;
+  font-size: 0.88em;
+  padding: 3px 6px;
+  border-radius: 4px;
+}
+.qcList {
+  padding-inline: 0.65em;
+}
+.qcList .qcHeading,
+.qcList .qcTabs {
+  margin-inline: 0.42em;
+}
+.qcList .qcSearch {
+  margin-inline: 0.42em;
+  width: auto;
+}
+.qcQueue {
+  padding-top: 0.65em;
+  display: flex;
+  flex-direction: column;
+}
+.qcQueue .qcRow {
+  flex: none;
+}
+.qcQueue.full .qcRow {
+  flex: 1 0 auto;
+  align-content: center;
+}
+.qcDivider {
+  flex: none;
+}
+#app .qcRow {
+  display: grid;
+  width: 100%;
+  gap: 0.19em;
+  padding: 0.34em 0.65em;
+  line-height: 1.36;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+#app .qcRow + .qcRow {
+  border-top: 1px solid #e6eaef;
+}
+#app .qcRow[aria-current='true'] {
+  background: #eaf7f6;
+  box-shadow: inset 3px 0 0 #00777a;
+  border-radius: 6px;
+}
+.qcShop b,
+.qcSnippet,
+.qcProof span,
+.qcChatInfo > span,
+.qcMeta,
+.qcTags .qcTag {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.qcShop b {
+  font-size: 1.02em;
+}
+.qcShop time {
+  margin-left: auto;
+}
+.qcShop img {
+  width: 1.25em;
+  height: 1.25em;
+  border-radius: 4px;
+}
+.qcMeta {
+  display: block;
+  color: var(--qcMuted);
+  font-size: 0.91em;
+}
+.qcSnippet {
+  font-size: 0.95em;
+}
+.qcTags {
+  gap: 0.4em;
+  font-size: 0.9em;
+  margin: 0.14em 0;
+}
+.qcCount,
+.qcTag,
+.qcBadge {
+  font-size: 0.92em;
+  line-height: 1.65;
+  padding: 0.06em 0.5em;
+  background: #f1f3f6;
+  color: #485565;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.qcTags .qcTag,
+.qcBadge {
+  font-weight: 550;
+}
+.qcBadge.P0 {
+  background: #ffebe8;
+  color: #b73320;
+}
+.qcBadge.P1 {
+  background: #fff1df;
+  color: #b4530b;
+}
+.qcBadge.P2 {
+  background: #e9f2ff;
+  color: #215eaa;
+}
+.qcBadge.ok,
+.qcTag.resolved {
+  background: #e6f7f2;
+  color: #047452;
+}
+.qcTag.confirmed,
+.qcTags .P1 + .qcTag {
+  background: #ffefeb;
+  color: #ad4025;
+}
+.qcDivider,
+.qcSep {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  color: var(--qcMuted);
+  font-size: 0.93em;
+  margin: 0.66em 0.6em 0.2em;
+}
+.qcDivider:after,
+.qcSep:before,
+.qcSep:after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #e1e6eb;
+}
+.qcPages {
+  height: 3.6em;
+  justify-content: space-evenly;
+}
+.qcPages .ant-btn {
+  height: 2em;
+  width: 2.65em;
+}
+.qcChat .qcHeading h2 {
+  margin-right: 0;
+}
+.qcToggle {
+  margin-left: auto;
+  font-size: 0.88em;
+  white-space: nowrap;
+}
+.qcChatInfo {
+  justify-content: space-between;
+  padding: 0.14em 0 0.92em;
+  color: #394758;
+  font-size: 0.98em;
+  border-bottom: 1px solid var(--qcLine);
+}
+#app .qcLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--primary);
+}
+#app .qcChatInfo .qcLink {
+  color: #344256;
+}
+.qcLink svg,
+.qcGroup svg,
+.qcSep svg {
+  width: 1.12em;
+  height: 1.12em;
+  flex: none;
+}
+.qcTranscript {
+  padding: 0 3px 1em;
+}
+.qcSep {
+  margin: 1.42em 0.15em;
+  justify-content: center;
+  line-height: 1.4;
+}
+.qcMessage {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7em;
+  margin: 1.43em 0;
+  scroll-margin-block: 24px;
+}
+.qcMessage.right {
+  flex-direction: row-reverse;
+}
+.qcAvatar {
+  border-radius: 50%;
+  width: 2.44em;
+  height: 2.44em;
+  flex: none;
+  background: #d9e3ed;
+  color: #5e738e;
+  display: grid;
+  place-items: center;
+}
+.qcAvatar svg {
+  width: 1.42em;
+  height: 1.42em;
+}
+.right .qcAvatar {
+  background: var(--primary);
+  color: white;
+}
+.qcMsgBody {
+  min-width: 0;
+  max-width: 84%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4em;
+}
+.qcWho {
+  gap: 0.65em;
+  font-size: 0.92em;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.qcWho time {
+  font-size: 0.98em;
+}
+.right .qcMsgBody {
+  align-items: flex-end;
+}
+.right .qcWho {
+  flex-direction: row-reverse;
+}
+.qcBubble {
+  border-radius: 8px;
+  padding: 0.68em 0.96em;
+  background: #f4f6f9;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  max-width: 100%;
+  transition: box-shadow 0.16s;
+}
+.right .qcBubble {
+  background: #e5f5f4;
+  border: 1px solid #bee6e4;
+  color: #143b3c;
+}
+.important .qcMsgBody {
+  max-width: calc(100% - 3.14em);
+}
+.important .qcBubble {
+  background: #fff5ee;
+  border: 1px solid #ffdbc8;
+  color: var(--qcTitle);
+}
+.located .qcBubble {
+  box-shadow: 0 0 0 2px #de922e;
+}
+.qcBubble strong {
+  font-size: 0.92em;
+  line-height: 1.4;
+  margin-bottom: 0.5em;
+  color: #ae4813;
+}
+.qcBubble mark {
+  background: #ffebb4;
+  font-weight: 600;
+  color: inherit;
+}
+#app .qcBubble .qcLink {
+  margin-top: 0.55em;
+  font-weight: 600;
+  font-size: 0.95em;
+}
+.qcOrders {
+  color: #485565;
+  margin-top: 0.35em;
+  font-size: 0.9em;
+}
+.qcNoise {
+  text-align: center;
+  color: #647083;
+  font-size: 0.89em;
+  background: #f6f8fa;
+  border-radius: 4px;
+  padding: 0.4em;
+  margin: 0.55em;
+  overflow-wrap: anywhere;
+}
+#app .qcGroup {
+  display: flex;
+  gap: 0.35em;
+  align-items: center;
+  justify-content: center;
+  padding: 0.34em 0.72em;
+  margin: -0.84em 3.35em 1.4em auto;
+  color: var(--primary);
+  font-size: 0.92em;
+  font-weight: 550;
+  border: 1px solid #c1dddd;
+  border-radius: 6px;
+}
+.qcGroup small {
+  font-size: 0.91em;
+}
+.qcDiagnosis {
+  overflow-wrap: anywhere;
+  padding: 0 2px 0.8em 0;
+}
+.qcReview .qcAction {
+  padding: 0 0.72em;
+  height: 2em;
+}
+.qcReview h3 {
+  margin: 0.48em 0 0.25em;
+  font-size: 1.23em;
+}
+.qcReview h4 {
+  justify-content: space-between;
+  font-size: 1.12em;
+  margin: 1.12em 0 0.58em;
+}
+.qcReview p,
+.qcScript {
+  line-height: 1.65;
+}
+.qcMistake {
+  margin-top: 0.36em !important;
+  color: #91512a;
+  font-size: 0.94em;
+}
+.qcEvidence {
+  border-top: 1px solid var(--qcLine);
+  margin-top: 1.12em;
+}
+#app .qcProof {
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+  margin: 0.46em 0;
+  border: 1px solid var(--qcLine);
+  border-radius: 6px;
+  width: 100%;
+  padding: 0.46em 0.58em;
+  font-size: 0.95em;
+}
+#app .qcProof:hover {
+  background: #f4fbfb;
+  border-color: #96ccc9;
+}
+.qcProof span {
+  flex: 1;
+}
+.qcProof time,
+.qcProof svg {
+  color: #00777a;
+  font-size: 0.96em;
+}
+.qcProof b {
+  width: 1.9em;
+  height: 1.9em;
+  display: grid;
+  place-items: center;
+  background: #f0f3f6;
+  border-radius: 50%;
+  font-size: 0.93em;
+  font-weight: 500;
+}
+#app .qcReview h4 .qcLink {
+  font-size: 0.8em;
+  color: var(--qcMuted);
+}
+.qcScript {
+  align-items: flex-start;
+  border-radius: 7px;
+  background: #eaf7f6;
+  color: #123b40;
+  padding: 0.8em 0.86em;
+}
+.qcScript svg {
+  flex: none;
+  color: #61b8b2;
+  transform: rotate(180deg);
+  margin-top: 0.18em;
+}
+.qcDecision {
+  flex: none;
+  border-top: 1px solid var(--qcLine);
+  padding: 0 0 1.28em;
+}
+.qcDecision h4 {
+  margin-top: 1em;
+  font-size: 1.12em;
+}
+.qcDecision textarea.ant-input {
+  height: clamp(52px, calc(var(--vh) * 0.093), 116px);
+  resize: none;
+  font-size: 1em;
+}
+.qcButtons {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr auto;
+  gap: 0.7em;
+  margin-top: 1.26em;
+}
+.qcButtons .ant-btn {
+  font-size: max(0.94em, 12px);
+  height: 2.45em;
+  padding-inline: 0.78em;
+  font-weight: 550;
+}
+@media (max-height: 930px) {
+  .qcMessage {
+    margin: 1em 0;
+  }
+  .qcSep {
+    margin: 1.1em 0;
+  }
+  .qcReview h4 {
+    margin: 0.75em 0 0.4em;
+  }
+  .qcDecision {
+    padding-bottom: 0.8em;
+  }
+  .qcDecision textarea.ant-input {
+    height: 64px;
+  }
+  .qcButtons {
+    margin-top: 0.75em;
+  }
+  .qcEvidence {
+    margin-top: 0.8em;
+  }
+  .qcReview h3 {
+    font-size: 1.2em;
+  }
+  .qcQueue {
+    padding-top: 0.34em;
+  }
+  #app .qcRow {
+    padding: 0.3em 0.6em;
+    gap: 0.1em;
+  }
+}
+@media (max-height: 850px) {
+  .qcDesk .qcHeading {
+    height: 3em;
+  }
+  .qcDecision textarea.ant-input {
+    height: 44px;
+  }
+  .qcDecision h4 {
+    font-size: 1.08em;
+    margin: 0.4em 0;
+  }
+  .qcButtons {
+    margin-top: 0.5em;
+  }
+  .qcButtons .ant-btn {
+    height: 2.38em;
+  }
+  .qcChatInfo {
+    padding-bottom: 0.58em;
+  }
+  .qcReview p,
+  .qcScript,
+  .qcBubble {
+    line-height: 1.5;
+  }
+  .qcReview h4 {
+    font-size: 1.07em;
+    margin: 0.62em 0 0.38em;
+  }
+  .qcReview h3 {
+    margin-top: 0.34em;
+  }
+  .qcScript {
+    padding: 0.6em;
+  }
+  .qcMessage {
+    margin: 0.9em 0;
+  }
+  .qcSep {
+    margin: 0.85em 0;
+  }
+  #app .qcProof {
+    padding: 0.32em 0.45em;
+  }
+}
+.chatQcChartsCol {
+  height: min(75vh, 700px);
+  min-height: 470px;
+}
+.chatQcChartsCol .chatQcLegendItem {
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+}
+.chatQcChartsCol .chatQcLegendItem:hover {
+  background: #f1f8f8;
+}
+.chatQcChartsCol {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  min-height: 0;
+  min-width: 0;
+}
+
+.chatQcCard {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  border: 1px solid var(--hairline);
+  border-radius: 9px;
+  background: #fff;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.chatQcCardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--row-line);
+  background: #fafbfc;
+}
+
+.chatQcCardTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--body-ink);
+  white-space: nowrap;
+}
+
+.chatQcCardBody {
+  padding: 10px 12px;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 环形图 + 可点击图例 */
+.chatQcRingWrap {
+  display: grid;
+  grid-template-columns: 138px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  flex: 1;
+  min-height: 0;
+}
+
+.chatQcRingStage {
+  position: relative;
+  width: 138px;
+  height: 138px;
+  margin: 0 auto;
+}
+
+.chatQcRingStage .ec {
+  width: 100%;
+  height: 100%;
+}
+
+.chatQcRingCenter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.chatQcRingCenter b {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--body-ink);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.chatQcRingCenter span {
+  font-size: 11px;
+  color: var(--muted-ink);
+  margin-top: 2px;
+}
+
+.chatQcLegendList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.chatQcLegendItem {
+  display: flex !important;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 7px !important;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--body-ink);
+  width: 100%;
+}
+
+.chatQcLegendItem.active {
+  background: #edf7f7 !important;
+  color: #00777a !important;
+  font-weight: 600;
+}
+
+.chatQcLegendDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.chatQcLegendVal {
+  margin-left: auto;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.chatQcChartFill {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+.chatQcChartFill .ec {
+  width: 100%;
+  height: 100%;
+}
+
+.chatQcLegendInline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 4px;
+  font-size: 11px;
+  color: var(--muted-ink);
+  justify-content: flex-end;
+}
+
+.chatQcLegendInline span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.chatQcLegendInline i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.chatQcEmptyBox {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--muted-ink);
+  background: var(--quiet);
+  border-radius: 6px;
+}
+#app .qcQueue .qcRow {
+  padding-inline: 0.8em;
+}
+#app .qcList {
+  padding-inline: 0.38em;
+}
+#app .qcList .qcHeading,
+#app .qcList .qcTabs,
+#app .qcList .qcSearch {
+  margin-inline: 0.55em;
+}
+.qcDesk .qcWho,
+.qcDesk .qcMeta,
+.qcDesk .qcSnippet {
+  font-size: 0.96em;
+}
+.qcDesk .qcWho {
+  flex-direction: row;
+}
+.qcDesk .qcChat .qcSep {
+  margin-block: 1.75em;
+}
+.qcDesk .qcDecision {
+  padding-bottom: clamp(16px, calc(var(--vh) * 0.038), 46px);
+}
+.qcDesk .qcDecision textarea.ant-input {
+  height: clamp(54px, calc(var(--vh) * 0.101), 126px);
+}
+.qcDesk .qcButtons {
+  margin-top: 1.55em;
+}
+@media (min-height: 950px) {
+  .qcChatInfo {
+    padding-bottom: 1.05em;
+  }
+  .qcChat .qcMessage {
+    margin: 1.7em 0;
+  }
+  .qcList .qcQueue {
+    padding-top: 0.7em;
+  }
+  .qcDesk .qcQueue .qcRow {
+    line-height: 1.32;
+  }
+}
+@media (max-height: 930px) {
+  .qcDesk .qcDecision {
+    padding-bottom: 0.8em;
+  }
+  .qcDesk .qcDecision textarea.ant-input {
+    height: 58px;
+  }
+  .qcDesk .qcButtons {
+    margin-top: 0.8em;
+  }
+  .qcDesk .qcChat .qcSep {
+    margin-block: 1em;
+  }
+  #app .qcReview h4 {
+    font-size: 1.08em;
+  }
+}
+@media (max-height: 850px) {
+  .qcDesk .qcDecision textarea.ant-input {
+    height: 44px;
+  }
+  .qcDesk .qcDecision {
+    padding-bottom: 0.6em;
+  }
+  .qcDesk .qcButtons {
+    margin-top: 0.5em;
+  }
+}

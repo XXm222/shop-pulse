@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>拼多多 · 店铺采集明细</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1c3036;background:#f5f7f6;font:14px/1.6 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}header{background:#103d3b;color:#fff;padding:18px 3%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}h1,h2,p{margin:0}h1{font-size:21px}h2{font-size:19px}small{color:#a6dbcc;font-size:13px}.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0}.bar span{color:#58706f}main{margin:16px 3%}select,input{height:38px;padding:6px 12px;background:white;border:1px solid #c7d6d5;border-radius:6px;font:inherit;max-width:100%}select{min-width:220px}input{flex:1;min-width:150px}.frame{max-height:calc(100vh - 245px);min-height:250px;overflow:auto;background:white;border:1px solid #dae1dd;border-radius:8px}table{border-spacing:0;width:100%;text-align:left}th,td{padding:10px 14px;border-bottom:1px solid #e7ecea;vertical-align:top;white-space:pre-line}th{position:sticky;top:0;background:#e3eeea;color:#17463e;cursor:pointer;white-space:nowrap}td{min-width:110px;max-width:440px;overflow-wrap:anywhere}td:first-child{min-width:150px;font-weight:550;color:#15453e}tr:hover{background:#f0f8f6}p{color:#685134;background:#fff4df;padding:8px 13px;margin:12px 0;border-left:3px solid #cb8b30}footer{color:#5e7273;margin-top:10px;font-size:13px}strong{color:#9d402b} @media(max-width:720px){.frame{max-height:56vh}td{font-size:13px}header{padding:12px}}
+</style>
+<header><div><h1 id="title"></h1><small id="meta"></small></div><b>拼多多　/　店铺监控</b></header>
+<main><div class="bar"><select aria-label="数据表"></select><input placeholder="搜索商品 ID、规格、评价或状态" aria-label="搜索"><span id="count"></span></div>
+<p id="note"></p><div class="frame"><table><thead></thead><tbody></tbody></table></div><footer>北京时间 · 点击表头排序 · 空值表示未取到或不适用。不同统计期间请分开使用。商品推广归因交易额与货款结算分开核对。</footer></main>
+<script>
+const {index,tables}=/*DATA*/;
+const $=x=>document.querySelector(x),sel=$('select'),q=$('input')
+$('#title').textContent=index.店铺+'　'+index.店号+(index.业务日?'　日报 · '+index.业务日:'')
+$('#meta').textContent=index.开始时间+' — '+(index.结束时间||'未完成')+'　·　只读采集'
+for(let k of new Set(['昨日经营汇总','采集清单','按商品核对','低价预警','规格价格核对','星级统计','1至3星评价','两次采集差异',...Object.keys(tables)]))if(tables[k])sel.add(new Option(k,k))
+let sort='',sign=1
+function show(){
+ const k=sel.value,all=tables[k],cols=[...new Set(all.flatMap(Object.keys))],part=index.任务[k.split('·')[0]]
+ const rows=all.filter(r=>Object.values(r).join(' ').toLowerCase().includes(q.value.trim().toLowerCase()))
+ if(sort)rows.sort((a,b)=>sign*String(a[sort]??'').localeCompare(String(b[sort]??''),'zh-CN',{numeric:true}))
+ $('#count').textContent=rows.length+' / '+all.length+' 条'
+ const notes={'昨日经营汇总':'仅汇总该业务日的数据。首页商品评价数和按发表时间筛出的评价列表分别显示。权限及核对说明请查看采集清单。','规格价格核对':'按商品 ID 和规格名称匹配。单件与多件均为平台预估，未扣除全部经营成本。','星级统计':'按当前采到的评价行统计，同键行已保留。图片和视频均为页面元素数量，未下载原件。','按商品核对':'按商品 ID 横向匹配。推广期见推广总表，退款榜只覆盖上榜商品。低星关键词为文字匹配，需人工复核。','低价预警':'按规格展示单件预估实收，风险提示不等同于实际亏损。','1至3星评价':'评价列表原始星级筛选。与品质诊断的有效差评口径不同。','采集清单':'先检查缺权限及待核项。记录列统计保存的对象或行数。','两次采集差异':'仅对同一店号、同商品或同规格且两次均有值的字段比较。'}
+ $('#note').textContent=(index.中止?'采集中止：'+index.中止+'　':'')+(notes[k]||[part?.结束,part?.说明?.join(' / ')||'请以表内统计期为准'].join('　'))
+ const head=$('thead'),body=$('tbody');head.replaceChildren();body.replaceChildren();const tr=head.insertRow()
+ for(const col of cols){let t=document.createElement('th');t.textContent=col+(sort===col?(sign===1?' ↑':' ↓'):'');t.onclick=()=>{sign=sort===col?-sign:1;sort=col;show()};tr.append(t)}
+ for(const r of rows){const tr=body.insertRow();for(const c of cols){let cell=tr.insertCell();cell.textContent=r[c]===true?'是':r[c]===false?'否':r[c]??'—';if(/缺权限|未完成|停止/.test(r[c]))cell.style.color='#ae4227'}}
+ $('.frame').scrollTo(0,0)
+}
+sel.onchange=()=>{sort='';q.value='';show()};q.oninput=show;show()
+</script></html>

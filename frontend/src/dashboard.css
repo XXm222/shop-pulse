@@ -1,0 +1,2906 @@
+@scope (#app) to (.workspace, .apiDocsRoot, .loginRoot) {
+  * {
+    box-sizing: border-box;
+  }
+  :scope {
+    --a: #00777a;
+    --ink: var(--body-ink);
+    --line: var(--hairline);
+    --sub: var(--muted-ink);
+    --gap: 12px;
+    --pad: 19px;
+    background: var(--surface);
+    color: var(--ink);
+    font:
+      14px/1.4 'IBM Plex Sans',
+      'Helvetica Neue',
+      Arial,
+      'PingFang SC',
+      sans-serif;
+    font-variant-numeric: tabular-nums;
+    min-width: 1220px;
+    margin: 0;
+    padding: 0 8px 7px 78px;
+  }
+  h1,
+  h2,
+  p {
+    margin: 0;
+  }
+  button,
+  select,
+  input {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    padding: 0;
+  }
+  button,
+  select,
+  [data-act] {
+    cursor: pointer;
+  }
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  button:hover {
+    color: var(--a);
+  }
+  button:disabled {
+    color: #aab3ba;
+    cursor: default;
+  }
+  header,
+  aside,
+  main .title,
+  .pick,
+  .search,
+  footer,
+  .tabs,
+  .toggle,
+  .nav,
+  .sales {
+    display: flex;
+    align-items: center;
+  }
+  header {
+    height: 53px;
+    margin-left: -78px;
+    padding: 0 19px 0 23px;
+    font-size: 14px;
+    color: var(--sub);
+    gap: 12px;
+    font-weight: 500;
+  }
+  header > svg:first-child {
+    width: 27px;
+  }
+  header > b {
+    font-size: 20px;
+    color: var(--ink);
+  }
+  header > i {
+    width: 1px;
+    height: 16px;
+    background: #c9d3d8;
+    margin: 0 10px;
+  }
+  header > svg {
+    width: 16px;
+  }
+  .spacer {
+    flex: 1;
+  }
+  .toggle {
+    background: var(--quiet);
+    padding: 3px;
+    border-radius: 7px;
+  }
+  .toggle button {
+    height: 27px;
+    padding: 0 13px;
+    font-size: 13px;
+  }
+  .toggle .current {
+    color: #14242e;
+    background: var(--surface);
+    font-weight: 600;
+    border-radius: 5px;
+  }
+  .sample,
+  .ok {
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .sample {
+    color: #99500d;
+  }
+  .ok {
+    color: #066962;
+  }
+  aside {
+    position: fixed;
+    left: 10px;
+    top: 66px;
+    bottom: 18px;
+    flex-direction: column;
+    gap: 6px;
+    width: 58px;
+  }
+  .nav {
+    width: 100%;
+    height: 60px;
+    color: #455b67;
+    flex-direction: column;
+    font-size: 13px;
+    border-radius: 7px;
+    font-weight: 500;
+  }
+  .nav svg {
+    height: 21px;
+    width: 21px;
+  }
+  .active,
+  .nav:hover {
+    background: var(--hover);
+    color: #006668;
+  }
+  main {
+    background: var(--surface);
+    border-radius: 0;
+    border: 0;
+    border-left: 1px solid var(--hairline);
+    padding: 12px 18px;
+    display: grid;
+    gap: var(--gap);
+    grid-template-columns: 100%;
+  }
+  .title {
+    gap: 10px;
+  }
+  h1 {
+    font-weight: 600;
+    font-size: 23px;
+  }
+  h2 {
+    font-weight: 600;
+    font-size: 17px;
+  }
+  h2 span {
+    margin-left: 14px;
+    font-weight: 400;
+    color: var(--sub);
+    font-size: 13px;
+  }
+  .day {
+    background: var(--quiet);
+    color: var(--sub);
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-size: 13px;
+  }
+  .pick,
+  .search {
+    height: 33px;
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+    font-size: 13px;
+    gap: 9px;
+    background: var(--surface);
+    padding: 0 12px;
+  }
+  .pick {
+    position: relative;
+    padding: 0;
+  }
+  .pick select {
+    appearance: none;
+    min-width: 136px;
+    padding: 0 32px 0 36px;
+    height: 100%;
+  }
+  .pick svg {
+    position: absolute;
+    left: 11px;
+    pointer-events: none;
+    width: 16px;
+  }
+  .pick svg:last-child {
+    right: 10px;
+    left: auto;
+    width: 14px;
+  }
+  .metrics,
+  section {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: 1.2fr 0.96fr 0.96fr 0.96fr 1.08fr 1.08fr;
+    padding: 13px 0;
+  }
+  .kpi {
+    padding-left: 8%;
+  }
+  .kpi + .kpi {
+    border-left: 1px solid var(--line);
+  }
+  .kpi label {
+    font-size: 14px;
+    color: #3e525b;
+    font-weight: 500;
+  }
+  .val {
+    font-size: 31px;
+    font-weight: 500;
+    line-height: 1.28;
+    margin: 3px 0;
+  }
+  .val small {
+    font-size: 21px;
+    margin-right: 3px;
+  }
+  .val em {
+    font-style: normal;
+    font-size: 14px;
+    margin-left: 5px;
+    color: var(--sub);
+  }
+  .kpi:first-child .val {
+    color: var(--a);
+    font-weight: 600;
+  }
+  .muted,
+  footer {
+    font-size: 13px;
+    color: var(--sub);
+  }
+  section {
+    padding: 0 var(--pad);
+  }
+  .health {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  table {
+    width: 100%;
+    border-spacing: 0;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  th,
+  td {
+    text-align: right;
+    padding: 0 9px;
+    white-space: nowrap;
+  }
+  th {
+    height: 31px;
+    background: var(--quiet);
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--muted-ink);
+  }
+  td {
+    height: 40px;
+    font-weight: 500;
+    border-bottom: 1px solid var(--row-line);
+  }
+  td:first-child,
+  th:first-child {
+    text-align: left;
+  }
+  tr[data-act]:hover {
+    background: var(--hover);
+  }
+  b,
+  strong {
+    font-weight: 600;
+  }
+  .track {
+    display: block;
+    background: var(--quiet);
+    flex: 1;
+    border-radius: 2px;
+    overflow: hidden;
+    height: 10px;
+  }
+  .track i {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+  }
+  .platform,
+  .platform svg {
+    width: 19px;
+    height: 19px;
+    display: inline-block;
+    vertical-align: middle;
+  }
+  .platform {
+    margin-right: 8px;
+    transform: translateY(-1px);
+  }
+  .link {
+    color: var(--a);
+    font-weight: 500;
+  }
+  .link svg {
+    width: 14px;
+  }
+  .link {
+    gap: 2px;
+    font-size: 13px;
+  }
+  .link:hover {
+    text-decoration: underline;
+  }
+  .mark {
+    font-size: 13px;
+    color: #955113;
+    font-weight: 500;
+  }
+  .mark {
+    background: #fff3df;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .tabs {
+    gap: 26px;
+    height: 100%;
+  }
+  .tabs button {
+    height: 100%;
+    color: #415662;
+    font-size: 15px;
+    position: relative;
+  }
+  .tabs b {
+    font-size: 13px;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--quiet);
+    font-weight: 500;
+  }
+  .search {
+    width: 268px;
+  }
+  .search input {
+    outline: none;
+    width: 100%;
+  }
+  .search svg {
+    color: var(--sub);
+  }
+  .search:focus-within {
+    border-color: var(--a);
+  }
+  .rows th {
+    height: 34px;
+  }
+  .rows th svg {
+    width: 13px;
+  }
+  .rows td {
+    height: 41px;
+  }
+  .rows .p,
+  .name,
+  .title,
+  .shop,
+  .state,
+  .team {
+    text-align: left;
+  }
+  .rows .name {
+    width: 19%;
+  }
+  .rows .title {
+    display: table-cell;
+  }
+  .rows .sales {
+    display: table-cell;
+  }
+  .sales .sales {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+  .sales .track {
+    max-width: 70px;
+    height: 6px;
+  }
+  .sales b {
+    min-width: 70px;
+  }
+  .rows .state {
+    padding-left: 24px;
+  }
+  .rows th.sales {
+    width: 13%;
+  }
+  .rows td.name {
+    font-weight: 500;
+  }
+  .empty {
+    color: #8b989e;
+  }
+  footer {
+    gap: 7px;
+    font-size: 12px;
+  }
+  footer svg {
+    width: 15px;
+  }
+  .items {
+    margin-top: 15px;
+  }
+  .items td:first-child {
+    white-space: normal;
+    padding: 10px 6px;
+    font-size: 13px;
+  }
+  .items small {
+    display: block;
+    color: var(--sub);
+    margin-top: 3px;
+  }
+  @media (max-width: 1650px) {
+    :root {
+      --gap: 10px;
+      --pad: 13px;
+    }
+    header {
+      margin-left: -65px;
+    }
+    aside {
+      left: 6px;
+      width: 52px;
+    }
+    .val {
+      font-size: 26px;
+    }
+    .muted,
+    th {
+      font-size: 12px;
+    }
+    table {
+      font-size: 13px;
+    }
+    td,
+    th {
+      padding: 0 5px;
+    }
+    .rows .state {
+      padding-left: 9px;
+    }
+    .rows .name {
+      width: 17%;
+    }
+    .rows .sales .track {
+      display: none;
+    }
+    .rows td {
+      height: 37px;
+    }
+    .nav {
+      height: 55px;
+    }
+    .platform {
+      margin-right: 6px;
+    }
+    .val small {
+      font-size: 18px;
+    }
+    .tabs {
+      gap: 18px;
+    }
+  }
+
+  .extra {
+    display: grid;
+    grid-template-columns: 1.12fr 1fr;
+    gap: var(--gap);
+  }
+  .extra section {
+    padding-bottom: 8px;
+  }
+  .extra th:nth-child(2),
+  .extra td:nth-child(2) {
+    text-align: left;
+  }
+  .extra td {
+    height: 34px;
+  }
+  .extra td:nth-child(3) {
+    width: 30%;
+  }
+  .extra .note {
+    display: flex;
+    align-items: center;
+    height: 67px;
+    border-top: 1px solid var(--line);
+  }
+  .note b {
+    min-width: 175px;
+  }
+  .note span {
+    flex: 1;
+    color: var(--sub);
+    font-size: 13px;
+  }
+  .note:hover {
+    background: var(--hover);
+  }
+  .val small {
+    margin-right: 5px;
+  }
+  @media (min-width: 1651px) {
+    .rows td {
+      height: 38px;
+    }
+    main {
+      --gap: 10px;
+    }
+    .metrics {
+      padding: 11px 0;
+    }
+    header {
+      height: 51px;
+    }
+  }
+  @media (max-width: 1450px) {
+    .extra .note b {
+      min-width: 155px;
+    }
+    .extra .note span {
+      font-size: 12px;
+    }
+    .rows .name {
+      width: 18%;
+    }
+  }
+
+  .monitorbar {
+    grid-template-columns: repeat(3, 1fr) 1.2fr 1.12fr 1.12fr;
+  }
+  button.kpi {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-left: 9%;
+    gap: 0;
+    white-space: normal;
+  }
+  .kpi label {
+    cursor: pointer;
+  }
+  .kpi:hover label {
+    color: var(--a);
+  }
+  .kpi:first-child .hot,
+  .kpi .hot {
+    color: #c04631;
+  }
+  .monitorbar .kpi:nth-child(4) .val {
+    color: #006f73;
+  }
+  .reasons,
+  .case > div {
+    display: flex;
+    align-items: center;
+  }
+
+  .reasons {
+    margin-top: auto;
+    gap: 15px;
+    height: 52px;
+    flex: none;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--sub);
+    justify-content: space-between;
+  }
+  .reasons b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .reasons button {
+    gap: 9px;
+  }
+  .reasons button:hover b {
+    color: var(--a);
+  }
+  .reasons button + button {
+    border-left: 1px solid var(--line);
+    padding-left: 7%;
+  }
+  .caption {
+    margin-top: auto;
+    min-height: 48px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--sub);
+    padding: 12px 0;
+  }
+  .spark {
+    vertical-align: middle;
+  }
+  .case + .case {
+    border-top: 1px solid var(--line);
+  }
+  .case:hover {
+    background: var(--hover);
+  }
+  .case {
+    padding: 18px 0;
+  }
+  .case > div {
+    font-weight: 600;
+    gap: 3px;
+  }
+  .case > div > svg {
+    margin-left: auto;
+  }
+  .case p {
+    margin: 8px 0 0 30px;
+    color: var(--sub);
+    line-height: 1.6;
+  }
+  @media (max-width: 1650px) {
+    .reasons,
+    .caption {
+      font-size: 12px;
+    }
+    .reasons {
+      height: 44px;
+    }
+    .reasons button + button {
+      padding-left: 4%;
+    }
+    .case {
+      padding: 12px 0;
+    }
+    .case p {
+      font-size: 13px;
+    }
+    .spark {
+      width: 95px;
+    }
+  }
+  :root {
+    --red: #bd432f;
+    --green: #087754;
+  }
+  .badInk,
+  .loss {
+    color: var(--red);
+  }
+  .goodInk,
+  .gain {
+    color: var(--green);
+  }
+  main {
+    --gap: 10px;
+    padding: 10px 16px;
+  }
+  .metrics.monitorbar {
+    padding: 10px 0;
+  }
+  .monitorbar .val {
+    font-size: 29px;
+    margin: 2px 0;
+  }
+  .scrow {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    justify-content: flex-start;
+    text-align: left;
+    width: 100%;
+    gap: 6px;
+    height: 36px;
+  }
+  .scrow span:nth-child(2) {
+    overflow: hidden;
+    flex: 1;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-weight: 500;
+  }
+  .scrow span:nth-child(3) {
+    width: 111px;
+    text-align: right;
+  }
+  .scrow .spark {
+    margin-left: 9px;
+  }
+  .scrow strong {
+    width: 66px;
+    text-align: right;
+  }
+  .scrow + .scrow {
+    border-top: 1px solid var(--row-line);
+  }
+  .scrow:hover {
+    background: var(--hover);
+  }
+  article {
+    padding: 16px 0 17px;
+    border-top: 1px solid var(--line);
+  }
+  article .muted {
+    margin: 4px 0;
+    font-size: 13px;
+  }
+  article b {
+    font-size: 15px;
+  }
+  article dl {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    gap: 6px;
+    margin: 12px 0;
+  }
+  article dd {
+    margin: 0;
+    word-break: break-word;
+  }
+  article dt {
+    color: var(--sub);
+  }
+  .unknown {
+    color: #9f500a;
+  }
+  .scDetail .scrow {
+    height: 45px;
+  }
+  @media (max-width: 1650px) {
+    .scrow .spark {
+      width: 55px;
+      margin-left: 3px;
+    }
+    .scrow {
+      gap: 2px;
+      font-size: 13px;
+    }
+    .scrow span:nth-child(3) {
+      width: 93px;
+    }
+    .scrow strong {
+      width: 60px;
+    }
+    .caption {
+      font-size: 12px;
+    }
+    .monitorbar .val {
+      font-size: 25px;
+    }
+    .monitorbar label {
+      font-size: 13px;
+    }
+  }
+  .scDetail {
+    max-width: 100%;
+  }
+  @media (min-width: 1370px) and (max-width: 1650px) {
+    .rows .sales .track {
+      display: block;
+      max-width: 48px;
+      min-width: 28px;
+    }
+  }
+  main {
+    --gap: 11px;
+    background: var(--surface);
+    padding: 12px 15px 10px;
+  }
+  main > section,
+  main section,
+  .metrics {
+    background: var(--surface);
+  }
+  .monitorbar {
+    grid-template-columns: 1.1fr 1fr 1.05fr 1.05fr 1fr 1.1fr 1.14fr;
+  }
+  .monitorbar .kpi {
+    padding: 0 0 0 8%;
+  }
+  .monitorbar .kpi:first-child .val {
+    color: var(--a);
+  }
+  .monitorbar .kpi .val {
+    font-size: 27px;
+    letter-spacing: -0.3px;
+  }
+  header {
+    height: 46px;
+  }
+  aside {
+    top: 54px;
+    gap: 3px;
+  }
+  .nav {
+    height: 55px;
+  }
+  .title {
+    padding: 0 3px 1px;
+  }
+  .scItem {
+    display: block;
+    color: #5b707a;
+    font-size: 11px;
+    line-height: 1.3;
+  }
+  .scDetail .scrow {
+    height: 53px;
+  }
+  .priority {
+    border-radius: 4px;
+    font-size: 12px;
+    line-height: 21px;
+    padding: 0 7px;
+    color: #016863;
+    background: #e5f4f2;
+    flex: none;
+  }
+  .priority.red {
+    background: #fcece7;
+    color: #ac391f;
+  }
+  .priority.orange {
+    background: #fff3e1;
+    color: #934811;
+  }
+  .legendV,
+  .legendV > span {
+    display: flex;
+    align-items: center;
+  }
+  .legendV {
+    gap: 13px;
+  }
+  .legendV > span {
+    font-size: 12px;
+    color: #455c6a;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .legendV i {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+  }
+  .scDetail .scrow > span:nth-child(2) {
+    white-space: normal;
+  }
+  @media (max-width: 1650px) {
+    :root {
+      --pad: 12px;
+    }
+    .monitorbar .kpi .val {
+      font-size: 24px;
+    }
+    .monitorbar .kpi label,
+    .monitorbar .muted {
+      font-size: 12px;
+    }
+    .monitorbar .muted {
+      letter-spacing: -0.25px;
+    }
+    .monitorbar .kpi {
+      padding-left: 6%;
+    }
+    .legendV {
+      gap: 7px;
+    }
+    .legendV > span {
+      font-size: 11px;
+      gap: 3px;
+    }
+    .priority {
+      padding: 0 5px;
+    }
+    .nav {
+      height: 49px;
+    }
+  }
+  @media (max-width: 1360px) {
+    main {
+      --gap: 8px;
+      padding: 8px;
+    }
+    .monitorbar .kpi .val {
+      font-size: 22px;
+    }
+    .monitorbar .muted {
+      font-size: 11px;
+    }
+    .scrow .spark {
+      display: none;
+    }
+    .nav {
+      height: 46px;
+    }
+  }
+  .monitorbar .kpi:nth-child(4) .val {
+    color: var(--ink);
+  }
+  .monitorbar .kpi:first-child .val {
+    color: #006c71;
+  }
+  aside {
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  .monitorbar .kpi:nth-child(4) .val {
+    color: #182f37;
+  }
+  .monitorbar .kpi:first-child .val {
+    color: #006c71;
+  }
+  @media (max-width: 1350px) {
+    .monitorbar label,
+    .monitorbar .muted {
+      font-size: 11px;
+    }
+  }
+  :scope {
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  :scope {
+    box-sizing: border-box;
+    zoom: var(--zoom);
+    width: var(--vw);
+    height: var(--vh);
+    font-size: var(--font);
+    --gap: clamp(6px, calc(var(--vh) * 0.01), 14px);
+    --pad: clamp(9px, calc(var(--vw) * 0.0089), 18px);
+    --left: clamp(48px, calc(var(--vw) * 0.036), 68px);
+    --top: clamp(40px, calc(var(--vh) * 0.048), 54px);
+    display: grid;
+    grid-template-columns: var(--left) minmax(0, 1fr);
+    grid-template-rows: var(--top) minmax(0, 1fr);
+    padding: 0 7px 6px 0;
+  }
+  :scope header {
+    height: 100%;
+    grid-column: 1/-1;
+    margin: 0;
+    gap: 0.75em;
+    padding: 0 1.2em;
+    font-size: 0.92em;
+  }
+  :scope header > b {
+    font-size: 1.4em;
+  }
+  :scope header svg {
+    width: 1.15em;
+    height: 1.15em;
+  }
+  :scope header > svg:first-child {
+    width: 2em;
+    height: 2em;
+  }
+  :scope header i {
+    margin: 0 0.38em;
+  }
+  :scope aside {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+    padding: 0.4em 0.48em 0;
+    width: auto;
+    height: 100%;
+    gap: 0.23em;
+    min-height: 0;
+  }
+  :scope .nav {
+    height: auto;
+    min-height: 0;
+    flex: 0 1 7.5%;
+    font-size: 0.86em;
+    gap: 0.28em;
+    line-height: 1.15;
+  }
+  :scope .nav svg {
+    width: 1.48em;
+    height: 1.48em;
+  }
+  :scope .nav.active {
+    background: var(--hover);
+  }
+  :scope main {
+    gap: var(--gap);
+    min-height: 0;
+    min-width: 0;
+    padding: var(--gap);
+    border-radius: 0;
+    background: var(--surface);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :scope main.screen {
+    grid-template-rows: 2.28em 6.16em 2.6em minmax(0, 1.21fr) minmax(0, 1fr) minmax(0, 1.08fr) 2.78em;
+  }
+  :scope main .title {
+    padding: 0 0.32em;
+    gap: 0.64em;
+  }
+  :scope .title h1 {
+    font-size: 1.46em;
+    line-height: 1.1;
+  }
+  :scope .toggle button,
+  :scope header .ok,
+  :scope header .sample,
+  :scope .day {
+    font-size: 0.95em;
+  }
+  :scope .toggle button {
+    height: 1.96em;
+    padding: 0 0.9em;
+  }
+  :scope .title button,
+  :scope .title .pick {
+    height: 100%;
+    font-size: 0.94em;
+  }
+  :scope .title .pick select {
+    min-width: 8.3em;
+    padding: 0 2.1em 0 2.5em;
+  }
+  :scope .pick svg {
+    width: 1.15em;
+    height: 1.15em;
+  }
+  :scope .screen .monitorbar {
+    padding: 0.54em 0;
+    grid-template-columns: 1.2fr 1fr 1fr 1fr 0.96fr 1fr 1.12fr;
+    min-height: 0;
+  }
+  :scope .monitorbar .kpi {
+    min-width: 0;
+    gap: 0.14em;
+    align-items: start;
+    justify-content: center;
+    line-height: 1.2;
+    padding-left: 7%;
+  }
+  :scope .monitorbar label {
+    font-size: 0.93em;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  :scope .monitorbar .val {
+    font-size: 1.85em;
+    line-height: 1.2;
+    font-weight: 550;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  :scope .val small {
+    font-size: 0.75em;
+  }
+  :scope .val em {
+    font-size: 0.52em;
+  }
+  :scope .monitorbar .muted {
+    font-size: 0.85em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 98%;
+  }
+  .bottomStrip {
+    display: flex;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 0 var(--pad);
+    min-width: 0;
+  }
+  .truncate {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .screenRow {
+    display: grid;
+    min-width: 0;
+    min-height: 0;
+    gap: var(--gap);
+  }
+  :scope .screenRow .tile {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 0 var(--pad);
+    border: 1px solid var(--line);
+    font-size: 1em;
+    line-height: 1.23;
+  }
+  .tilehead,
+  .seriesHeader,
+  .miniFoot,
+  .shortcut {
+    display: flex;
+    align-items: center;
+  }
+  .tilehead,
+  .seriesHeader {
+    justify-content: space-between;
+  }
+  .tilehead {
+    height: 2.74em;
+    flex: none;
+    gap: 0.2em;
+  }
+  .tilehead h2 {
+    font-size: 1.09em;
+    white-space: nowrap;
+    display: flex;
+    gap: 0.7em;
+    align-items: center;
+  }
+  :scope .tilehead h2 span {
+    font-size: 1em;
+    margin: 0;
+    font-weight: 600;
+    color: inherit;
+  }
+  :scope .screen .link {
+    font-size: 0.89em;
+    gap: 0;
+  }
+  :scope .screen .link svg {
+    width: 1.1em;
+    height: 1.1em;
+  }
+  .seriesHeader {
+    height: 1.75em;
+    flex: none;
+    color: var(--sub);
+  }
+  .seriesHeader > span {
+    font-size: 0.89em;
+  }
+  :scope .legendV {
+    gap: 0.72em;
+  }
+  :scope .legendV span {
+    font-size: 0.81em;
+    gap: 0.3em;
+  }
+  :scope .legendV i {
+    width: 0.65em;
+    height: 0.65em;
+  }
+  .tile .miniFoot {
+    height: 2.18em;
+    flex: none;
+    gap: 0.45em;
+    border-top: 1px solid var(--row-line);
+    color: var(--sub);
+    font-size: 0.88em;
+    white-space: nowrap;
+  }
+  :scope .miniFoot .link {
+    font-size: 1em;
+  }
+  .tile .miniFoot b {
+    color: #17343b;
+  }
+  .miniFoot .truncate {
+    min-width: 0;
+  }
+  .mainLine,
+  .ringblock,
+  .scorelist,
+  .emptyMsg,
+  .itemPlot,
+  .choices {
+    min-height: 0;
+    min-width: 0;
+    flex: 1;
+  }
+  .emptyMsg {
+    display: grid;
+    place-items: center;
+    font-size: 0.9em;
+    color: var(--sub);
+  }
+  .ringblock {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 5%;
+    padding: 0.15em 0 0.5em;
+  }
+  .circlebox {
+    flex: 0 0 41%;
+    position: relative;
+  }
+  .wheel {
+    height: 100%;
+    width: 100%;
+  }
+  .centerTxt {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    gap: 0.23em;
+  }
+  .centerTxt b {
+    font-size: 1.54em;
+    line-height: 1.05;
+  }
+  .centerTxt span {
+    font-size: 0.84em;
+    color: var(--sub);
+  }
+  .rlegend {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+  }
+  .rlegend button {
+    flex: 1;
+    width: 100%;
+    gap: 0.55em;
+    font-size: 0.94em;
+    white-space: nowrap;
+  }
+  .rlegend button i {
+    width: 0.6em;
+    height: 0.6em;
+    display: inline-block;
+    border-radius: 50%;
+  }
+  .rlegend button span:nth-child(2) {
+    flex: 1;
+    text-align: left;
+  }
+  .rlegend button span:last-child {
+    min-width: 3.8em;
+    text-align: right;
+    color: var(--sub);
+  }
+  .scorelist,
+  .choices {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+  }
+  :scope .scorelist .scrow {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    gap: 0.4em;
+    font-size: 0.91em;
+  }
+  :scope .scorelist .scItem {
+    font-size: 0.82em;
+    line-height: 1.18;
+  }
+  :scope .scorelist .scrow span:nth-child(3) {
+    width: auto;
+  }
+  :scope .scrow strong {
+    width: 4.25em;
+  }
+  :scope .scorelist .spark {
+    width: 18% !important;
+    max-width: 90px !important;
+    height: 75% !important;
+    display: inline-block;
+    margin-left: 0.2em;
+  }
+  :scope .platform,
+  :scope .platform svg {
+    width: 1.3em;
+    height: 1.3em;
+    flex: none;
+  }
+  :scope .platform {
+    margin-right: 0.4em;
+  }
+  .choices button {
+    min-width: 0;
+    gap: 0.28em;
+    text-align: left;
+    flex: 1;
+    font-size: 0.92em;
+  }
+  .choices button {
+    padding: 0 0.4em;
+    font-size: 0.91em;
+  }
+  .choices span {
+    flex: auto;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .choices b {
+    font-weight: 500;
+    text-align: right;
+  }
+  .choices strong,
+  .choices em {
+    min-width: 4.8em;
+    text-align: right;
+  }
+  .choices em {
+    font-style: normal;
+  }
+  .bottomStrip {
+    padding: 0;
+  }
+  .shortcut {
+    flex: 1;
+    gap: 0.8em;
+    font-size: 0.95em;
+    justify-content: center;
+  }
+  .shortcut + .shortcut {
+    border-left: 1px solid var(--line);
+  }
+  .shortcut span {
+    color: var(--sub);
+  }
+  .shortcut b {
+    color: #085e66;
+  }
+  .shortcut svg {
+    color: #63777d;
+    width: 1em;
+  }
+  :scope .directory {
+    grid-template-rows: 2.4em minmax(0, 34fr) minmax(0, 62fr) 1.6em;
+  }
+  :scope .directory section,
+  #list {
+    min-height: 0;
+    min-width: 0;
+  }
+  :scope .directory .details,
+  #list {
+    display: flex;
+    flex-direction: column;
+  }
+  #list {
+    flex: 1;
+  }
+  :scope .directory table {
+    font-size: 0.96em;
+  }
+  :scope .directory th {
+    font-size: 0.91em;
+  }
+  :scope .rows td {
+    height: calc((var(--vh) - var(--top)) * 0.043);
+  }
+  :scope .rows th {
+    height: 2em;
+  }
+  :scope .directory footer {
+    white-space: nowrap;
+    font-size: 0.86em;
+  }
+  @media (max-width: 1440px), (max-height: 800px) {
+    :scope .nav {
+      font-size: 0.92em;
+    }
+    :scope .monitorbar .muted {
+      font-size: 0.88em;
+    }
+    :scope .screen .miniFoot {
+      font-size: 0.88em;
+    }
+    .choices button,
+    .rlegend button {
+      font-size: 0.95em;
+    }
+    :scope .scorelist .scrow {
+      font-size: 0.95em;
+    }
+    :scope .scorelist .scItem {
+      font-size: 0.85em;
+    }
+    .tilehead {
+      height: 2.55em;
+    }
+    .tile .miniFoot {
+      height: 2.06em;
+    }
+    .seriesHeader {
+      height: 1.66em;
+    }
+    :scope .directory .pick select {
+      min-width: 10em;
+    }
+  }
+  @media (max-width: 1260px) {
+    .scorelist .scrow .spark {
+      max-width: 55px !important;
+    }
+    .choices strong,
+    .choices em {
+      min-width: 4.4em;
+    }
+    .tilehead h2 {
+      font-size: 1.04em;
+    }
+    :scope .directory table {
+      font-size: 11px;
+    }
+    :scope .directory footer {
+      font-size: 10px;
+    }
+  }
+
+  .tile .rlegend button {
+    min-height: 0;
+    line-height: 1.05;
+  }
+  .tile .choices button {
+    min-height: 0;
+  }
+  .tile .ringblock {
+    padding-bottom: 0.15em;
+  }
+  :scope .screen .scrow > span:nth-child(2) {
+    min-width: 0;
+  }
+  :scope .rlegend {
+    min-width: 0;
+    min-height: 0;
+  }
+  :scope .rlegend button {
+    gap: 0.35em;
+  }
+  :scope .screen .scItem {
+    word-spacing: 0;
+  }
+  :scope .screenRow .tile .tilehead h2 {
+    flex-shrink: 0;
+  }
+  :scope .screen .miniFoot {
+    min-width: 0;
+  }
+  :scope .screen .miniFoot > .link {
+    flex-shrink: 0;
+  }
+  :scope .screen .miniFoot > .truncate {
+    flex: 1;
+  }
+  :scope .screen .miniFoot > .truncate + .spacer {
+    display: none;
+  }
+  @media (max-width: 1240px) {
+    :scope .scorelist .scrow .scItem {
+      font-size: 0.83em;
+      letter-spacing: -0.3px;
+    }
+    :scope .scorelist .scrow {
+      gap: 3px;
+    }
+    :scope .scorelist .scrow .spark {
+      width: 13% !important;
+    }
+    :scope .scorelist .scrow strong {
+      width: 3.5em;
+    }
+  }
+  :scope.short main {
+    --gap: 6px;
+    --pad: 11px;
+  }
+  :scope.short main.screen {
+    grid-template-rows: 2.15em 5.8em 2.36em minmax(0, 1.2fr) minmax(0, 1.03fr) minmax(0, 1.12fr) 2.5em;
+  }
+  :scope.short .tilehead {
+    height: 2.3em;
+  }
+  :scope.short .tile .miniFoot {
+    height: 1.79em;
+    font-size: 0.86em;
+  }
+  :scope.short .tile .ringblock {
+    padding: 0 0 2px;
+  }
+  :scope.short .scorelist .scrow {
+    font-size: 0.9em;
+  }
+  :scope.short .scorelist .scrow .scItem {
+    font-size: 0.86em;
+    line-height: 1;
+  }
+  :scope.short .tile .seriesHeader {
+    height: 1.45em;
+  }
+  :scope .directory .rows tbody tr {
+    line-height: 1.1;
+  }
+  :scope .screen .monitorbar {
+    grid-template-columns: 1.24fr 0.95fr 1.13fr 1.1fr 0.97fr 1.04fr 1fr 0.94fr;
+  }
+  :scope .monitorbar .kpi .val {
+    font-size: 1.6em;
+    letter-spacing: -0.03em;
+  }
+  :scope .monitorbar .kpi:first-child .val {
+    font-size: 1.82em;
+  }
+  :scope .monitorbar .kpi .hot {
+    color: #bc4537;
+  }
+  :scope .monitorbar .kpi .muted {
+    font-size: 0.82em;
+  }
+  :scope main.screen {
+    grid-template-rows: 2.25em 5.93em 2.5em minmax(0, 1.12fr) minmax(0, 1fr) minmax(0, 1fr) 2.65em;
+  }
+  :scope .screen .tile {
+    container-type: inline-size;
+    min-height: 0;
+  }
+  :scope .tilehead {
+    height: 2.55em;
+  }
+  :scope .tilehead h2 {
+    font-size: 1.04em;
+    font-weight: 600;
+  }
+  :scope .tile .miniFoot {
+    height: 2.12em;
+    font-size: 0.84em;
+  }
+  .compactrows {
+    min-height: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .columns,
+  .impact,
+  .phaseRibbon {
+    display: flex;
+    align-items: center;
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.67fr) minmax(0, 0.84fr) minmax(0, 0.72fr);
+    gap: 0.3em;
+    text-align: right;
+    width: 100%;
+  }
+  .columns {
+    font-size: 0.82em;
+    color: var(--muted-ink);
+    background: var(--quiet);
+    height: 2em;
+    padding: 0 0.4em;
+  }
+  .columns span:first-child {
+    text-align: left;
+  }
+  .phaseRibbon button:hover {
+    background: var(--hover);
+  }
+  .impact,
+  .phaseRibbon {
+    border-top: 1px solid var(--line);
+    height: 3em;
+    flex: none;
+  }
+  .phaseRibbon button + button {
+    border-left: 1px solid var(--line);
+  }
+  .callout {
+    height: 1.9em;
+    line-height: 1.28;
+    font-size: 0.88em;
+    color: var(--sub);
+    white-space: nowrap;
+  }
+  .callout b {
+    color: #aa481e;
+  }
+  .modelgrid {
+    table-layout: fixed;
+    width: 100%;
+    flex: 1;
+    font-size: 0.87em;
+  }
+  .modelgrid th,
+  .modelgrid td {
+    height: auto;
+    padding: 0 0.25em;
+    font-size: 1em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .modelgrid th {
+    font-size: 0.93em;
+    height: 2.03em;
+  }
+  .modelgrid td:first-child,
+  .modelgrid th:first-child {
+    width: 26%;
+  }
+  .modelgrid .strongcell {
+    background: var(--quiet);
+    color: #006660;
+    font-weight: 600;
+  }
+  :scope .phaseRibbon {
+    justify-content: space-between;
+    border: 0;
+    background: var(--quiet);
+    border-radius: 5px;
+    height: 2em;
+  }
+  .phaseRibbon button {
+    flex: 1;
+    gap: 0.45em;
+    font-size: 0.82em;
+    color: #50616b;
+  }
+  .phaseRibbon button b {
+    color: var(--ink);
+    font-size: 1.1em;
+  }
+  :scope .nav {
+    flex: 0 1 7.5%;
+    min-height: 0;
+  }
+  :scope .screen .bottomStrip .shortcut span {
+    font-weight: 500;
+  }
+  :scope .ringblock {
+    gap: 3%;
+  }
+  :scope .ringblock .circlebox {
+    flex-basis: 36%;
+  }
+  :scope .ringblock .rlegend button {
+    font-size: 0.89em;
+  }
+  :scope .scorelist .scrow {
+    font-size: 0.89em;
+  }
+  :scope .scorelist .scrow span:nth-child(2) {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @container (max-width:410px) {
+    :scope .tilehead h2 {
+      font-size: 1em;
+    }
+    .callout {
+      font-size: 0.82em;
+    }
+  }
+  @container (max-width:365px) {
+    :scope .tilehead h2 {
+      font-size: 0.94em;
+    }
+  }
+  @media (max-width: 1450px) {
+    :scope .monitorbar .kpi .muted {
+      font-size: 0.83em;
+    }
+    :scope .monitorbar .kpi .val {
+      font-size: 1.52em;
+    }
+    :scope .screen .monitorbar .kpi:first-child .val {
+      font-size: 1.64em;
+    }
+    :scope .monitorbar .kpi label {
+      font-size: 0.92em;
+    }
+    .modelgrid {
+      font-size: 0.85em;
+    }
+    :scope .screen .ratingPanel .scrow .scItem {
+      display: none;
+    }
+    :scope .scorelist .scrow {
+      gap: 3px;
+    }
+  }
+  @media (max-height: 800px) {
+    :scope .screen .ratingPanel .scrow .scItem {
+      display: none;
+    }
+    .callout {
+      height: 1.52em;
+    }
+    :scope .screenRow .tile .miniFoot {
+      height: 1.72em;
+    }
+    .impact {
+      height: 2.62em;
+    }
+    :scope .tilehead {
+      height: 2.28em;
+    }
+  }
+  .priority.green {
+    color: #117650;
+    background: #e5f4f0;
+  }
+  #issueMsg {
+    color: #ae402b;
+  }
+  :scope main.screen {
+    grid-template-rows: 2.24em 5.7em minmax(0, 1.09fr) minmax(0, 1.08fr) minmax(0, 1fr) 2.68em;
+  }
+  :scope .screenRow.commandRow {
+    grid-template-columns: 1.13fr 1fr 1.1fr;
+  }
+  :scope .screenRow.monitorRow {
+    grid-template-columns: 1.1fr 1.35fr 1fr;
+  }
+  :scope .screenRow.responseRow {
+    grid-template-columns: 1fr 1fr 1.19fr 1.09fr;
+  }
+  :scope .screenRow .tile {
+    container-type: inline-size;
+  }
+  :scope .screen .tilehead {
+    height: 2.72em;
+  }
+  :scope .screen .tilehead h2 {
+    font-size: 1.09em;
+  }
+  :scope .screen .monitorbar .kpi {
+    line-height: 1.16;
+  }
+  :scope .screen .tilehead .link {
+    color: #006f75;
+  }
+  :scope .tile .miniFoot {
+    height: 2.18em;
+  }
+  :scope .dxlist,
+  :scope .scorelist,
+  :scope .productBody,
+  :scope .plotPart,
+  :scope .lossList,
+  :scope .compactrows {
+    min-width: 0;
+    min-height: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  :scope .diagnostic {
+    position: relative;
+    background: var(--surface);
+    border-color: var(--hairline);
+  }
+  .diagnostic .tilehead h2 {
+    color: #075f61;
+  }
+  .dxrow {
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+    min-height: 0;
+    line-height: 1.27;
+    font-size: 0.93em;
+    gap: 0.65em;
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .dxrow + .dxrow {
+    border-top: 1px solid var(--hairline);
+  }
+  .tiptag {
+    padding: 0.25em 0.58em;
+    border-radius: 4px;
+    font-size: 0.9em;
+    background: #dbeee9;
+    color: #006559;
+    font-weight: 500;
+  }
+  .tiptag.red {
+    color: #ae4027;
+    background: #fbeae3;
+  }
+  .tiptag.orange {
+    color: #854311;
+    background: #f8eed9;
+  }
+  .tiptext,
+  .truncate,
+  .lossList span,
+  .adRank span,
+  .taskEntry span,
+  .taskEntry em,
+  .productFocus span,
+  .plotHint {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dxrow svg {
+    margin-left: auto;
+    width: 1em;
+    color: #5b787c;
+    flex: none;
+  }
+  .splitimpact {
+    display: flex;
+    border-top: 1px solid var(--hairline);
+    min-height: 0;
+    align-items: center;
+    padding: 0.43em 0;
+  }
+  .splitimpact button {
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.15em;
+    font-size: 0.83em;
+    color: #506367;
+  }
+  .splitimpact b {
+    font-size: 1.1em;
+  }
+  .splitimpact button + button {
+    border-left: 1px solid var(--hairline);
+  }
+  :scope .movement {
+    font-size: 0.81em;
+    font-weight: 400;
+    display: flex;
+    align-items: center;
+    color: var(--sub);
+    gap: 0.9em;
+  }
+  .movement .loss,
+  .movement .gain {
+    font-size: 1.1em;
+    font-weight: 600;
+  }
+  :scope .ratingPanel .scorelist .scrow {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+  }
+  :scope .ratingPanel .scorelist .scrow .scItem {
+    display: block;
+    font-size: 0.83em;
+  }
+  :scope .noBase {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 0.8em;
+    color: var(--sub);
+    font-size: 0.94em;
+  }
+  .noTitle {
+    display: flex;
+    align-items: center;
+    gap: 0.52em;
+    font-weight: 500;
+    font-size: 1.18em;
+    color: #325965;
+  }
+  :scope .screen .productBody {
+    flex-direction: row;
+    gap: 2.4%;
+    padding: 0.22em 0 0.36em;
+  }
+  :scope .plotPart {
+    flex: 0 0 36%;
+    border-right: 1px solid var(--hairline);
+    padding-right: 2%;
+  }
+  :scope .productFocus {
+    font-size: 0.88em;
+    justify-content: flex-start;
+    font-weight: 500;
+    min-width: 0;
+  }
+  .productFocus svg {
+    width: 0.97em;
+    height: 0.97em;
+    flex: none;
+  }
+  .plotV {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    font-size: 1.2em;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .plotV strong {
+    font-size: 0.66em;
+  }
+  .plotHint {
+    font-size: 0.76em;
+    color: var(--sub);
+    margin-top: 0.23em;
+  }
+  :scope .plotPart .itemPlot {
+    flex: 1;
+    min-height: 0;
+  }
+  :scope .productPanel h2 span {
+    font-size: 0.77em;
+    color: #a23920;
+  }
+  .lossList button,
+  .adRank,
+  .taskEntry {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    justify-content: flex-start;
+    text-align: left;
+    font-size: 0.87em;
+    gap: 0.25em;
+    padding: 0 0.36em;
+    line-height: 1.16;
+  }
+  .lossList span,
+  .taskEntry span {
+    flex: 1;
+  }
+  .lossList button + button,
+  .adRank + .adRank,
+  .taskEntry + .taskEntry {
+    border-top: 1px solid var(--row-line);
+  }
+  .lossList strong {
+    min-width: 4.8em;
+    text-align: right;
+  }
+  .lossList b,
+  .adRank b {
+    font-weight: 500;
+  }
+  .lossList button.picked {
+    box-shadow: inset 2px 0 var(--primary);
+    background: var(--quiet);
+    border-radius: 4px;
+    color: #006866;
+  }
+  .lossList button:hover,
+  .taskEntry:hover,
+  .adRank:hover {
+    background: var(--hover);
+  }
+  :scope .screen .responseRow .tile {
+    padding: 0 calc(var(--pad) * 0.82);
+  }
+  .noticeV,
+  .returnBox .callout {
+    font-size: 0.87em;
+    color: var(--sub);
+    height: 1.9em;
+    flex: none;
+  }
+  .noticeV b {
+    color: #ae482c;
+  }
+  .adRank > span:not(.track) {
+    width: 37%;
+  }
+  .adRank .track {
+    height: 0.5em;
+    margin: 0 0.31em;
+    flex: 1;
+  }
+  .adRank em,
+  .adRank strong {
+    font-style: normal;
+    text-align: right;
+    color: #455b64;
+    font-weight: 500;
+    min-width: 3.7em;
+  }
+  .taskEntry em {
+    font-weight: 400;
+    color: var(--sub);
+    font-size: 0.91em;
+    font-style: normal;
+    max-width: 4.5em;
+  }
+  .taskEntry .priority {
+    padding: 0 0.35em;
+    font-weight: 500;
+    line-height: 1.63;
+    font-size: 0.88em;
+  }
+  :scope .screen .responseRow .modelgrid {
+    font-size: 0.82em;
+  }
+  :scope .screen .modelgrid th:first-child,
+  :scope .screen .modelgrid td:first-child {
+    width: 25%;
+  }
+  :scope .screen .modelgrid th,
+  :scope .screen .modelgrid td {
+    padding-inline: 0.19em;
+    line-height: 1.15;
+  }
+  :scope .screen .bottomStrip {
+    padding: 0;
+  }
+  :scope .screen .bottomStrip .shortcut {
+    font-size: 0.9em;
+    gap: 0.57em;
+  }
+  :scope .screen .storesTile .columns {
+    grid-template-columns: minmax(0, 1.82fr) minmax(0, 1fr) minmax(0, 0.65fr);
+  }
+  :scope .screen .tilehead .link {
+    white-space: nowrap;
+  }
+  @container (max-width:390px) {
+    :scope .screen .tilehead h2 {
+      font-size: 1em;
+    }
+    :scope .screen .responseRow .tilehead .link {
+      font-size: 0.8em;
+    }
+    :scope .screen .adRank .track {
+      display: none;
+    }
+    :scope .screen .adRank > span:not(.track) {
+      width: auto;
+      flex: 1;
+    }
+    :scope .screen .ratingPanel .scrow {
+      font-size: 0.89em;
+    }
+  }
+  @container (max-width:340px) {
+    :scope .screen .tilehead h2 {
+      font-size: 0.96em;
+    }
+    :scope .screen .miniFoot {
+      font-size: 0.8em;
+    }
+    :scope .screen .movement {
+      font-size: 0.77em;
+    }
+  }
+  @media (max-width: 1490px) {
+    :scope .screen .tilehead {
+      height: 2.5em;
+    }
+    :scope .scorelist .scrow .scItem {
+      display: none;
+    }
+    :scope .screen .ratingPanel .scrow .spark {
+      width: 15% !important;
+    }
+    :scope .screen .dxrow {
+      font-size: 0.88em;
+      gap: 0.4em;
+    }
+    :scope .screen .adRank .track {
+      display: none;
+    }
+    :scope .screen .adRank > span:not(.track) {
+      width: auto;
+      flex: 1;
+    }
+    :scope .screen .responseRow .tile .miniFoot {
+      font-size: 0.81em;
+    }
+    :scope .screen .responseRow .modelgrid {
+      font-size: 0.82em;
+    }
+  }
+  :scope.short .tilehead {
+    height: 2.28em;
+  }
+  :scope.short .screen .tile .miniFoot {
+    height: 1.75em;
+  }
+  :scope.short .screen .ratingPanel .scorelist .scrow .scItem {
+    display: none;
+  }
+  :scope.short .screen .splitimpact {
+    padding: 0.2em 0;
+  }
+  :scope.short .screen .plotV {
+    font-size: 1em;
+  }
+  :scope.short .screen .plotHint {
+    display: none;
+  }
+
+  :scope.short main.screen {
+    grid-template-rows: 2.15em 5.52em minmax(0, 1.09fr) minmax(0, 1.06fr) minmax(0, 1fr) 2.45em;
+  }
+  :scope .commandRow .diagnostic {
+    background: var(--surface);
+    border-color: var(--hairline);
+  }
+  :scope .tile.ratingPanel .noTitle {
+    color: #4a626b;
+  }
+  :scope .responseRow .taskEntry .priority {
+    flex: none;
+  }
+  :scope .responseRow .rlegend button {
+    font-size: 0.83em;
+  }
+  :scope .screen .lossList b {
+    font-weight: 500;
+    font-size: 0.96em;
+  }
+
+  :scope .screen .splitimpact {
+    padding: 0.3em 0 0.4em;
+  }
+  :scope .splitimpact .factor {
+    font-size: 0.83em;
+    gap: 0.09em;
+  }
+  :scope .splitimpact .factor b {
+    font-size: 1.16em;
+  }
+  :scope .splitimpact .factor small {
+    display: block;
+    font-size: 0.92em;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+  :scope .splitimpact small strong {
+    font-weight: 500;
+  }
+  :scope .storeFour {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 5.7em 4.6em 3.6em;
+    width: 100%;
+    min-width: 0;
+    font-size: 0.91em;
+    gap: 0.32em;
+    align-items: center;
+    text-align: right;
+    padding: 0 0.2em;
+    flex: 1;
+    min-height: 0;
+  }
+  :scope .storeFour > span:first-child {
+    display: block;
+    white-space: nowrap;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+  }
+  :scope .storeFour b {
+    font-weight: 500;
+  }
+  :scope .colNames {
+    color: var(--sub);
+    background: var(--quiet);
+    height: 1.85em;
+    flex: none;
+  }
+  :scope .colNames span {
+    font-size: 0.93em;
+  }
+  :scope .storeFour + .storeFour {
+    border-top: 1px solid var(--row-line);
+  }
+  :scope button.storeFour:hover,
+  .returnRank:hover {
+    background: var(--hover);
+  }
+  :scope .returnRanks {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    justify-content: space-evenly;
+  }
+  :scope .returnRank {
+    font-size: 0.84em;
+    gap: 0.56em;
+    display: grid;
+    grid-template-columns: 4.2em minmax(0, 1fr) 6.4em 3.6em;
+    text-align: right;
+    align-items: center;
+    min-height: 0;
+    flex: 1;
+  }
+  :scope .returnRank span:first-child {
+    text-align: left;
+  }
+  :scope .returnRank .track {
+    height: 0.56em;
+    background: #f4edeb;
+  }
+  :scope .returnRank b {
+    font-weight: 500;
+  }
+  :scope .returnRank em {
+    font-style: normal;
+    color: var(--sub);
+  }
+  .identity {
+    flex: auto;
+    min-width: 0;
+    margin-left: 0.1em;
+  }
+  .identity b,
+  .identity small,
+  .plotShop {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.23;
+  }
+  :scope .screen .lossList .identity b {
+    font-size: 1em;
+    font-weight: 500;
+  }
+  :scope .screen .lossList .identity small,
+  .plotShop {
+    font-size: 0.85em;
+    color: var(--sub);
+    margin-top: 0.12em;
+  }
+  :scope .lossList button {
+    flex: 1;
+    max-height: 25%;
+    min-height: 0;
+  }
+  :scope .lossList button > svg {
+    flex: none;
+  }
+  :scope .plotShop {
+    font-size: 0.8em;
+    margin: 0.2em 0;
+  }
+  :scope .plotShop .platform,
+  :scope .plotShop .platform svg {
+    width: 1em;
+    height: 1em;
+  }
+  :scope .productBody .plotV {
+    font-size: 1.06em;
+  }
+  :scope .productPanel .plotHint {
+    font-size: 0.77em;
+    line-height: 1.05;
+  }
+  :scope .productPanel .lossList button.picked .identity small {
+    color: #13736c;
+  }
+  :scope .dxrow b {
+    font-weight: 600;
+    color: #17404a;
+  }
+  :scope .scorelist .scrow {
+    cursor: pointer;
+  }
+  :scope .screen .monitorbar .val {
+    font-size: 1.59em;
+  }
+  :scope .screen .monitorbar .kpi label {
+    white-space: nowrap;
+  }
+  :scope .bottomStrip .shortcut:nth-child(3) b,
+  :scope .bottomStrip .shortcut:nth-child(5) b {
+    color: #a44d1c;
+  }
+  :scope .returnBox .callout {
+    height: 1.6em;
+  }
+  @container (max-width:435px) {
+    :scope .screen .storeFour {
+      grid-template-columns: minmax(0, 1fr) 5.42em 4.16em 3.3em;
+      font-size: 0.88em;
+    }
+    :scope .screen .returnRank {
+      gap: 0.3em;
+    }
+  }
+  @media (max-height: 800px), (max-width: 1370px) {
+    :scope .splitimpact .factor small {
+      font-size: 0.98em;
+    }
+    :scope .screen .productPanel .plotHint {
+      display: none;
+    }
+    :scope .screen .storeFour .platform {
+      margin-right: 3px;
+    }
+    :scope .screen .lossList button {
+      font-size: 0.89em;
+    }
+    :scope .screen .lossList .identity b {
+      line-height: 1.16;
+    }
+    :scope .screen .lossList .identity small {
+      margin-top: 0;
+      line-height: 1.14;
+    }
+    :scope .screen .returnRank {
+      font-size: 0.87em;
+      line-height: 1.06;
+    }
+    :scope .screen .dxrow {
+      font-size: 0.86em;
+    }
+  }
+  :scope.short .diagnostic .miniFoot {
+    height: 1.53em;
+  }
+  :scope.short .splitimpact .factor {
+    line-height: 1.08;
+  }
+  :scope.short .screen .lossList .identity small {
+    font-size: 0.84em;
+  }
+  :scope.short .screen .returnRank {
+    font-size: 0.84em;
+  }
+  :scope.short .screen .lossList .identity b,
+  :scope.short .screen .lossList .identity small {
+    line-height: 1.04;
+  }
+  :scope.short .screen .lossList .identity small {
+    margin: 0;
+  }
+  :scope.short .screen .storeFour {
+    font-size: 0.86em;
+  }
+  :scope.short .screen .dxrow {
+    line-height: 1.1;
+  }
+  :scope.short .screen .tiptag {
+    line-height: 1;
+  }
+  :scope.short .screen .returnBox .callout {
+    height: 1.4em;
+  }
+
+  :scope .returnStore span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :scope .returnStore {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr) 5.95em 3.5em;
+  }
+  :scope .returnStore .platform {
+    margin-right: 0.33em;
+  }
+  :scope .returnStore span.track {
+    height: 0.65em;
+  }
+
+  /* 经营诊断快捷入口 */
+  :scope .diagTools {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+  }
+  :scope .diagPill {
+    font-size: 0.8em;
+    color: #0b6d6f;
+    background: #eaf5f4;
+    border: 1px solid #cce6e4;
+    border-radius: 4px;
+    padding: 0.16em 0.52em;
+    line-height: 1.35;
+    font-weight: 500;
+  }
+  :scope .diagPill:hover {
+    background: #dcefec;
+    color: #005b5d;
+  }
+
+  /* 老板控盘 1：公司经营损益 */
+  :scope .pnlRing {
+    gap: 4%;
+    padding: 0.1em 0 0.35em;
+  }
+  :scope .pnlRing .circlebox {
+    flex: 0 0 40%;
+  }
+  :scope .pnlRing .centerTxt b {
+    font-size: 1.38em;
+    color: #0b6356;
+  }
+  :scope .pnlRing .centerTxt span {
+    font-size: 0.78em;
+  }
+  :scope .pnlRing .rlegend button {
+    font-size: 0.87em;
+    gap: 0.45em;
+  }
+  :scope .pnlRing .rlegend button span:last-child {
+    min-width: 3.3em;
+  }
+  :scope .bossBar {
+    display: flex;
+    align-items: center;
+    gap: 0.65em;
+    font-size: 0.81em;
+    color: var(--sub);
+    height: 1.65em;
+    flex: none;
+    white-space: nowrap;
+  }
+  :scope .bossBar b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  :scope .bossBar b.badInk {
+    color: #cf4e38;
+  }
+  :scope .bossRows {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    justify-content: space-evenly;
+  }
+  :scope .bossRow {
+    display: grid;
+    align-items: center;
+    gap: 0.35em;
+    font-size: 0.84em;
+    text-align: right;
+    min-height: 0;
+    flex: 1;
+    padding: 0 0.2em;
+    border-radius: 4px;
+  }
+  :scope .bossRow + .bossRow {
+    border-top: 1px solid var(--row-line);
+  }
+  :scope .bossRow:hover {
+    background: var(--hover);
+  }
+  :scope .bossRow .platform {
+    margin-right: 0;
+  }
+  :scope .bName {
+    text-align: left;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :scope .bossRow b {
+    font-weight: 600;
+  }
+  :scope .bossRow em {
+    font-style: normal;
+    color: #425a66;
+  }
+  :scope .bossRow small {
+    font-size: 0.94em;
+    color: var(--sub);
+  }
+  :scope .lowRow {
+    grid-template-columns: 1.3em minmax(0, 1fr) 4.4em 4em 3.5em;
+  }
+  :scope .realPnlRow {
+    grid-template-columns: 1.3em minmax(0, 1fr) 4.6em 4.8em 3.4em;
+  }
+  :scope .platPnlRow {
+    grid-template-columns: 1.3em 3.4em 4.4em 4.2em 3.4em 3.2em;
+  }
+  :scope .realSegRow {
+    grid-template-columns: minmax(0, 1fr) 4em 4.6em 3.8em;
+  }
+  :scope .mPill {
+    display: inline-block;
+    text-align: center;
+    font-size: 0.9em;
+    font-weight: 600;
+    padding: 0.08em 0.3em;
+    border-radius: 4px;
+  }
+  :scope .mPill.bad {
+    background: #fbeae3;
+    color: #b83d25;
+  }
+  :scope .mPill.warn {
+    background: #fdf1df;
+    color: #9e5415;
+  }
+
+  /* 老板控盘 2：全公司库存与断货预警 */
+  :scope .stockOverview {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15em;
+    padding-bottom: 0.2em;
+  }
+  :scope .stockChart {
+    flex: 0 0 52%;
+    min-height: 0;
+    min-width: 0;
+  }
+  :scope .stockAlertList {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    border-top: 1px solid var(--hairline);
+    padding-top: 0.12em;
+  }
+  :scope .stockRow {
+    display: flex;
+    align-items: center;
+    gap: 0.38em;
+    min-width: 0;
+    min-height: 0;
+    flex: 1;
+    padding: 0 0.2em;
+    border-radius: 4px;
+    text-align: left;
+    font-size: 0.82em;
+  }
+  :scope .stockRow + .stockRow {
+    border-top: 1px solid var(--row-line);
+  }
+  :scope .stockRow:hover {
+    background: var(--hover);
+  }
+  :scope .stockRow .platform {
+    margin-right: 0;
+    width: 1.2em;
+    height: 1.2em;
+  }
+  :scope .sInfo {
+    flex: 1;
+    min-width: 0;
+  }
+  :scope .sInfo b,
+  :scope .sInfo small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 1.18;
+  }
+  :scope .sInfo b {
+    font-weight: 500;
+    color: var(--ink);
+  }
+  :scope .sInfo small {
+    font-size: 0.86em;
+    color: var(--sub);
+  }
+  :scope .stockRow > strong {
+    font-weight: 600;
+    flex: none;
+  }
+  :scope .stockRow > em {
+    font-style: normal;
+    color: #465d68;
+    flex: none;
+  }
+  :scope .stockUrgRow {
+    grid-template-columns: 1.3em minmax(0, 1fr) 4.4em 3.5em 3.4em;
+  }
+  :scope .stockStagRow {
+    grid-template-columns: 1.3em minmax(0, 1fr) 4.2em 4.4em;
+  }
+  :scope .stockDetailRow {
+    grid-template-columns: 1.3em minmax(0, 1fr) 4.4em 3.2em 3.8em;
+  }
+
+  /* 老板控盘 3：全公司店铺健康象限 */
+  :scope .quadSub {
+    font-size: 0.78em;
+    font-weight: 500;
+    color: var(--sub);
+    margin-left: 0.45em;
+  }
+  :scope .quadBody {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    display: flex;
+    gap: 2.2%;
+    padding: 0.12em 0 0.28em;
+  }
+  :scope .quadPlot {
+    flex: 1 1 59%;
+    min-width: 0;
+    min-height: 0;
+  }
+  :scope .quadSide {
+    flex: 0 0 39%;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--hairline);
+    padding-left: 2.2%;
+    gap: 0.3em;
+  }
+  :scope .quadGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.28em;
+    flex: none;
+  }
+  :scope .quadChip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.22em 0.42em;
+    border-radius: 5px;
+    border: 1px solid var(--hairline);
+    background: #fafcfd;
+    font-size: 0.78em;
+    gap: 0.2em;
+    min-width: 0;
+  }
+  :scope .quadChip span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #3b515c;
+  }
+  :scope .quadChip i {
+    width: 0.52em;
+    height: 0.52em;
+    border-radius: 50%;
+    flex: none;
+  }
+  :scope .quadChip b {
+    font-size: 1.05em;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  :scope .quadChip.on {
+    border-color: #0b7a78;
+    background: #ecf7f6;
+  }
+  :scope .quadChip.qWarn.on {
+    border-color: #cf4e38;
+    background: #fdf0ec;
+  }
+  :scope .quadList {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0.28em;
+    overflow-y: auto;
+    padding-right: 0.25em;
+  }
+  :scope .quadItem {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    min-width: 0;
+    min-height: 2.35em;
+    flex: 0 0 auto;
+    padding: 0.18em 0.3em;
+    border-radius: 4px;
+    text-align: left;
+    font-size: 0.82em;
+  }
+  :scope .quadItem + .quadItem {
+    border-top: 1px solid var(--row-line);
+  }
+  :scope .quadItem:hover {
+    background: var(--hover);
+  }
+  :scope .quadItem .platform {
+    margin-right: 0;
+    width: 1.2em;
+    height: 1.2em;
+  }
+  :scope .qInfo {
+    flex: 1;
+    min-width: 0;
+  }
+  :scope .qInfo b,
+  :scope .qInfo small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 1.2;
+  }
+  :scope .qInfo b {
+    font-weight: 500;
+    color: var(--ink);
+  }
+  :scope .qInfo small {
+    font-size: 0.88em;
+    color: var(--sub);
+  }
+  :scope .quadItem > strong {
+    flex: none;
+    font-weight: 600;
+    font-size: 0.96em;
+  }
+  :scope .realLegend {
+    display: flex;
+    align-items: center;
+    gap: 0.65em;
+    font-size: 0.78em;
+    color: var(--sub);
+    flex: none;
+  }
+  :scope .realLegend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28em;
+  }
+  :scope .realLegend i {
+    width: 0.6em;
+    height: 0.6em;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  @container (max-width:380px) {
+    :scope .pnlRing .rlegend button {
+      font-size: 0.81em;
+      gap: 0.3em;
+    }
+    :scope .stockRow {
+      font-size: 0.78em;
+      gap: 0.25em;
+    }
+    :scope .lowRow {
+      grid-template-columns: 1.2em minmax(0, 1fr) 4em 3.6em 3.2em;
+      font-size: 0.8em;
+      gap: 0.22em;
+    }
+    :scope .platPnlRow {
+      grid-template-columns: 1.2em 3.1em 4em 3.8em 3.2em 3em;
+      font-size: 0.8em;
+      gap: 0.2em;
+    }
+  }
+  :scope.short .diagPill {
+    font-size: 0.76em;
+    padding: 0.1em 0.42em;
+  }
+  :scope.short .quadChip {
+    padding: 0.14em 0.34em;
+    font-size: 0.74em;
+  }
+  :scope.short .quadItem,
+  :scope.short .stockRow {
+    font-size: 0.78em;
+  }
+  :scope.short .qInfo small,
+  :scope.short .sInfo small {
+    line-height: 1.06;
+  }
+  :scope.short .stockChart {
+    flex: 0 0 49%;
+  }
+}
+
+/* 经营总览 · 客服质检 */
+#app .chatQcTile .chatTileBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .28em;
+  padding-bottom: .28em;
+}
+#app .chatQcTile .phaseRibbon {
+  height: 1.84em;
+  flex-shrink: 0;
+  justify-content: space-evenly;
+}
+#app .chatQcTile .phaseRibbon span {
+  flex: 1;
+  color: var(--sub);
+  font-size: .83em;
+  text-align: center;
+  white-space: nowrap;
+}
+#app .chatQcTile .phaseRibbon span:nth-child(2) {flex:1.28}
+#app .chatQcTile .phaseRibbon span+span {border-left:1px solid var(--hairline)}
+#app .chatQcTile .phaseRibbon b {font-weight:600; color:var(--ink)}
+#app .chatQcTile .phaseRibbon .badInk {color:#c84a2a}
+#app .chatQcTile .phaseRibbon .goodInk {color:#087b61}
+#app .chatQcTile .chatPlot {min-height:0;flex:1}
+#app .chatQcTile .chatLegend {
+  display:flex;
+  align-items:center;
+  gap:1.12em;
+  color:var(--sub);
+  font-size:.8em;
+  line-height:1.35;
+}
+#app .chatLegend small {margin-left:auto;font-size:inherit}
+#app .chatLegend span {display:flex;align-items:center;gap:.32em}
+#app .chatLegend span:before {content:'';width:.89em;height:.72em;border-radius:2px;background:#76bdb7}
+#app .chatLegend span:nth-child(2):before {width:1.2em;height:2px;background:#dc781f}
+#app .chatLegend span:nth-child(3):before {width:.62em;height:.62em;border-radius:50%;background:#d04435}
+#app .chatIssueList {display:grid;flex:none;font-size:.86em;color:var(--sub)}
+#app .chatIssueList small {text-align:center;line-height:2;font-size:1em}
+#app .chatQcTile .chatIssueRow {
+  border-top:1px solid var(--row-line);
+  display:grid;
+  grid-template-columns:1.35em minmax(0, .9fr) auto minmax(0, 1fr) minmax(0, 1.45fr);
+  gap:.52em;
+  align-items:center;
+  text-align:left;
+  height:2.32em;
+  min-width:0;
+  padding:0 .2em;
+}
+#app .chatQcTile .chatIssueRow:hover {background:var(--hover)}
+#app .chatIssueRow img {width:1.3em;height:1.3em;margin:0}
+#app .chatIssueRow b,#app .chatIssueRow span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .chatIssueRow b {color:var(--ink);font-weight:550}
+#app .chatIssueRow .caseTag {color:#344859}
+#app .chatIssueRow .caseLevel {font-weight:600;font-size:.92em;padding:.1em .33em;border-radius:3px;color:#a65910;background:#fff2df}
+#app .chatIssueRow .P0 {background:#ffe9e6;color:#c03724}
+#app .chatIssueRow .P2 {background:#e8f1fc;color:#265f9c}
+@media (max-height:840px) {
+  #app .chatQcTile .chatTileBody {gap:.14em;padding-bottom:.1em}
+  #app .chatQcTile .phaseRibbon {height:1.57em}
+  #app .chatQcTile .chatIssueRow {height:1.86em}
+}
+#app .chatSmallLegend{display:none}
+#app .chatQcTile .phaseRibbon span:nth-child(2){flex:1.55}
+#app .chatQcTile .caseTag{max-width:100%}
+#app .chatQcTile .chatIssueRow{grid-template-columns:1.35em minmax(0,1.15fr) auto minmax(0,.84fr) minmax(0,1.55fr)}
+@media(max-height:950px){
+  #app .chatQcTile .chatTileBody>.chatLegend,#app .chatQcTile .chatFootSummary{display:none}
+  #app .chatQcTile .chatSmallLegend{display:block}
+  #app .chatQcTile .chatSmallLegend .chatLegend{font-size:.92em;gap:.8em}
+  #app .chatQcTile .chatSmallLegend small{margin-left:0}
+  #app .chatQcTile .chatIssueRow{height:2em}
+}

@@ -184,7 +184,7 @@ export function ChatQcSummaryTile() {
     if (demo) return
     const c = new AbortController()
     setLoad({})
-    readTrend(c.signal, platform)
+    readTrend(c.signal, platform, r.day)
       .then((data) => {
         if (!c.signal.aborted) setLoad({ data })
       })

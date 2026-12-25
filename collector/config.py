@@ -52,11 +52,50 @@ class ShopConfig:
 
 
 @dataclass
+class IndustryChannelConfig:
+    enabled: bool = True
+    bit_seq: int = 0
+    bit_name: str = ""
+    credential_ref: str = ""
+    auto_open_window: bool | None = None
+
+
+@dataclass
+class IndustryConfig:
+    enabled: bool = True
+    channels: dict[str, IndustryChannelConfig] = field(
+        default_factory=lambda: {
+            "淘天": IndustryChannelConfig(enabled=False, bit_seq=2, bit_name="天猫-01", credential_ref="industry_taotian"),
+            "抖音": IndustryChannelConfig(enabled=False, bit_seq=3, bit_name="抖音-01", credential_ref="industry_douyin"),
+            "京东": IndustryChannelConfig(enabled=False, bit_seq=4, bit_name="京东-01", credential_ref="industry_jd"),
+        }
+    )
+
+
+@dataclass
+class MobileIndustryConfig:
+    """Real-device Android ADB industry collector (4 platforms, staggered daily schedule)."""
+
+    enabled: bool = False
+    start_hour: int = 10
+    serial: str = ""
+    platforms: list[str] = field(default_factory=lambda: ["pdd", "douyin", "taobao", "jd"])
+    keywords: list[str] = field(default_factory=list)
+    keyword_limit: int = 7
+    search_limit: int = 20
+    detail_limit: int = 2
+    max_reviews: int = 16
+    capture_thumbs: bool = True
+
+
+@dataclass
 class CollectorConfig:
     node_id: str = field(default_factory=lambda: f"node-{socket.gethostname().split('.')[0]}")
     server_url: str = "http://127.0.0.1:8005"
     bit_api_url: str = "http://127.0.0.1:54345"
     schedule: ScheduleConfig = field(default_factory=ScheduleConfig)
+    industry: IndustryConfig = field(default_factory=IndustryConfig)
+    mobile_industry: MobileIndustryConfig = field(default_factory=MobileIndustryConfig)
     chat: ChatConfig = field(default_factory=ChatConfig)
     shops: list[ShopConfig] = field(default_factory=list)
 
@@ -66,6 +105,11 @@ class CollectorConfig:
             "server_url": self.server_url.rstrip("/"),
             "bit_api_url": self.bit_api_url.rstrip("/"),
             "schedule": asdict(self.schedule),
+            "industry": {
+                "enabled": self.industry.enabled,
+                "channels": {k: asdict(v) for k, v in self.industry.channels.items()},
+            },
+            "mobile_industry": asdict(self.mobile_industry),
             "chat": asdict(self.chat),
             "shops": [asdict(s) for s in self.shops],
         }
@@ -108,12 +152,57 @@ class CollectorConfig:
             for s in (raw.get("shops") or [])
             if s.get("shop_key") and s.get("name")
         ]
+        ind_raw = raw.get("industry") or {}
+        default_ind = IndustryConfig()
+        channels: dict[str, IndustryChannelConfig] = {}
+        raw_channels = ind_raw.get("channels") or {}
+        for name, default_ch in default_ind.channels.items():
+            c_raw = raw_channels.get(name) or {}
+            channels[name] = IndustryChannelConfig(
+                enabled=bool(c_raw.get("enabled", default_ch.enabled)),
+                bit_seq=int(c_raw.get("bit_seq", default_ch.bit_seq)),
+                bit_name=str(c_raw.get("bit_name", default_ch.bit_name)).strip(),
+                credential_ref=str(c_raw.get("credential_ref", default_ch.credential_ref)).strip(),
+                auto_open_window=c_raw.get("auto_open_window", default_ch.auto_open_window),
+            )
+        ind = IndustryConfig(
+            enabled=bool(ind_raw.get("enabled", True)),
+            channels=channels,
+        )
+        mob_raw = raw.get("mobile_industry") or {}
+        default_mob = MobileIndustryConfig()
+        raw_plats = mob_raw.get("platforms")
+        plats = (
+            [str(p).strip().lower() for p in raw_plats if str(p).strip().lower() in ("pdd", "douyin", "taobao", "jd")]
+            if isinstance(raw_plats, list)
+            else list(default_mob.platforms)
+        )
+        raw_kws = mob_raw.get("keywords")
+        kws = (
+            [str(k).strip() for k in raw_kws if str(k).strip()]
+            if isinstance(raw_kws, list)
+            else list(default_mob.keywords)
+        )
+        mob = MobileIndustryConfig(
+            enabled=bool(mob_raw.get("enabled", default_mob.enabled)),
+            start_hour=max(0, min(23, int(mob_raw.get("start_hour", default_mob.start_hour)))),
+            serial=str(mob_raw.get("serial", default_mob.serial)).strip(),
+            platforms=plats or list(default_mob.platforms),
+            keywords=kws,
+            keyword_limit=max(1, min(50, int(mob_raw.get("keyword_limit", default_mob.keyword_limit)))),
+            search_limit=max(5, min(60, int(mob_raw.get("search_limit", default_mob.search_limit)))),
+            detail_limit=max(0, min(10, int(mob_raw.get("detail_limit", default_mob.detail_limit)))),
+            max_reviews=max(0, min(40, int(mob_raw.get("max_reviews", default_mob.max_reviews)))),
+            capture_thumbs=bool(mob_raw.get("capture_thumbs", default_mob.capture_thumbs)),
+        )
         default_cfg = cls()
         return cls(
             node_id=str(raw.get("node_id") or default_cfg.node_id).strip(),
             server_url=str(raw.get("server_url") or default_cfg.server_url).strip().rstrip("/"),
             bit_api_url=str(raw.get("bit_api_url") or default_cfg.bit_api_url).strip().rstrip("/"),
             schedule=sched,
+            industry=ind,
+            mobile_industry=mob,
             chat=chat,
             shops=shops,
         )

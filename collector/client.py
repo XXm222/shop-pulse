@@ -16,10 +16,10 @@ def _default_transport(
     method: str,
     url: str,
     headers: dict[str, str],
-    body: dict[str, Any],
+    body: dict[str, Any] | None,
     timeout: int = 25,
 ) -> tuple[int, dict[str, Any]]:
-    data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+    data = None if method == "GET" or body is None else json.dumps(body, ensure_ascii=False).encode("utf-8")
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -57,6 +57,12 @@ class SyncClient:
             "Authorization": f"Bearer {self.token}",
             "X-Collector-Node": self.node_id,
         }
+
+    def get(self, path: str, *, timeout: int = 25) -> tuple[int, dict[str, Any]]:
+        url = f"{self.server_url}{path}"
+        if timeout != 25 and self._transport is _default_transport:
+            return self._transport("GET", url, self._headers(), None, timeout=timeout)
+        return self._transport("GET", url, self._headers(), None)
 
     def post(self, path: str, payload: dict[str, Any], *, timeout: int = 25) -> tuple[int, dict[str, Any]]:
         url = f"{self.server_url}{path}"

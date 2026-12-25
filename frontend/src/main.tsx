@@ -4,14 +4,15 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App, Button, ConfigProvider, Drawer, Select, Segmented, Result, Spin } from 'antd'
 import zhCN from 'antd/locale/zh_CN'
-import { CalendarDays, ChevronRight, ArrowDownToLine, ArrowLeft } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight, ArrowDownToLine, ArrowLeft } from 'lucide-react'
 import { BrowserRouter, useNavigate, useLocation } from 'react-router-dom'
-import { parseLocation, sectionOf, toPage, PageContext } from './routes'
+import { industryPage, parseLocation, sectionOf, toPage, PageContext } from './routes'
 import Workspace, { PageTabs } from './Workspace'
 import './workspace.css'
 import brand from './brand.json'
 import { Context } from './ui'
 import type { Report, View, Go, Dataset, Command, Issue } from './model'
+import Industry from './Industry'
 import Dashboard from './Dashboard'
 import Details, { captions, download } from './Details'
 import ChatQcPage from './ChatQcPage'
@@ -89,17 +90,18 @@ function Root() {
     navigate = useNavigate()
   const { config: authConfig, user: authUser, loading: authLoading } = useAuth()
   const { filters, section, view, params } = parseLocation(location.pathname, location.search)
-  const { mode, platform, team } = filters
+  const { mode, platform, team, day: requestedDay } = filters
   const cleanPath = location.pathname.replace(/\/$/, '')
+  const industry = cleanPath === '/industry'
   const chatsPage = cleanPath === '/chats'
   const apiDocs = cleanPath === '/api-docs'
   const loginPage = cleanPath === '/login'
   const authBlocked = authLoading || (!!authConfig?.auth_enabled && !authUser)
 
   useLayoutEffect(() => {
-    container.dataset.surface = loginPage ? 'login' : apiDocs ? 'api-docs' : 'shop'
+    container.dataset.surface = loginPage ? 'login' : apiDocs ? 'api-docs' : industry ? 'industry' : 'shop'
     resize()
-  }, [apiDocs, loginPage])
+  }, [industry, apiDocs, loginPage])
 
   const [data, load] = useState<Dataset[]>([])
   const [result, report] = useState<{ path: string; data: Report }>(),
@@ -117,7 +119,11 @@ function Root() {
     nav([])
   }, [activeUserRef])
 
-  const d = data.filter((x) => x.mode === mode).sort((a, b) => b.day.localeCompare(a.day))[0]
+  const modeDays = data.filter((x) => x.mode === mode).sort((a, b) => b.day.localeCompare(a.day))
+  const d = (requestedDay ? modeDays.find((x) => x.day === requestedDay) : undefined) ?? modeDays[0]
+  const dayIndex = d ? modeDays.findIndex((x) => x.day === d.day) : -1
+  const prevDay = dayIndex >= 0 ? modeDays[dayIndex + 1] : undefined
+  const nextDay = dayIndex > 0 ? modeDays[dayIndex - 1] : undefined
   const base = mode + '/' + d?.day + '/',
     path = base + 'dashboard?' + new URLSearchParams({ platform, team })
   const r = result?.path === path ? result.data : undefined
@@ -129,6 +135,15 @@ function Root() {
     tick((x) => x + 1)
   }
 
+  const pickDay = (next: string) => {
+    const p = new URLSearchParams(params)
+    p.set('mode', mode)
+    p.delete('page')
+    if (!next || next === modeDays[0]?.day) p.delete('day')
+    else p.set('day', next)
+    navigate({ pathname: location.pathname, search: p.toString() })
+  }
+
   const change = (patch: Record<string, string>, replace = false) => {
     const p = new URLSearchParams(params)
     if (!('page' in patch)) p.delete('page')
@@ -137,7 +152,7 @@ function Root() {
       else p.delete(name)
     navigate({ pathname: location.pathname, search: p.toString() }, { replace })
   }
-  const reset = () => navigate(toPage({ type: view.type }, { mode, team: '', platform: '' }))
+  const reset = () => navigate(toPage({ type: view.type }, { mode, team: '', platform: '', day: filters.day }))
   const show = (v: View) => {
     if (
       sectionOf(v.type) &&
@@ -159,13 +174,14 @@ function Root() {
       document.title = 'API 接口文档 · ShopPulse'
       return
     }
-    document.title = section.heading + ' · ShopPulse'
-  }, [location.key, section, apiDocs, loginPage])
+    const viewTitle = industryPage(new URLSearchParams(location.search).get('view')).title
+    document.title = (industry ? viewTitle + ' · 行业监控' : section.heading) + ' · ShopPulse'
+  }, [location.key, location.search, section, industry, apiDocs, loginPage])
 
   const go: Go = (type, key, tab) => show({ type, key, tab })
 
   useEffect(() => {
-    if (apiDocs || loginPage || authBlocked || data.length) return
+    if (industry || apiDocs || loginPage || authBlocked || data.length) return
     const c = new AbortController()
     api<Dataset[]>('datasets', { signal: c.signal })
       .then((rows) => {
@@ -178,10 +194,10 @@ function Root() {
         if (!c.signal.aborted) fail(e.message)
       })
     return () => c.abort()
-  }, [apiDocs, loginPage, authBlocked, data.length])
+  }, [industry, apiDocs, loginPage, authBlocked, data.length])
 
   useEffect(() => {
-    if (apiDocs || loginPage || authBlocked || !d) return
+    if (industry || apiDocs || loginPage || authBlocked || !d) return
     const controller = new AbortController()
     fail('')
     loading(true)
@@ -196,7 +212,7 @@ function Root() {
         if (!controller.signal.aborted) loading(false)
       })
     return () => controller.abort()
-  }, [path, refresh, d, apiDocs, loginPage, authBlocked])
+  }, [path, refresh, d, industry, apiDocs, loginPage, authBlocked])
 
   async function update(t: Issue, c: Command) {
     const csrf = readCsrfToken('shop_monitor')
@@ -242,6 +258,13 @@ function Root() {
       >
         <ApiDocs />
       </Suspense>
+    )
+  if (industry)
+    return (
+      <Industry
+        expanded={expanded}
+        toggle={() => setExpanded((x) => !x)}
+      />
     )
 
   if (!chatsPage && (error || (data.length && !d)))
@@ -301,8 +324,48 @@ function Root() {
           }}
         />
         <i />
-        <CalendarDays />
-        {d ? d.day.replace('-', ' 年 ').replace('-', ' 月 ') + ' 日' : '读取日期…'}
+        <span className="daySwitcher" aria-label="切换业务日期">
+          {modeDays.length > 1 && (
+            <button
+              type="button"
+              className="dayStep"
+              aria-label="前一天"
+              disabled={!prevDay}
+              onClick={() => prevDay && pickDay(prevDay.day)}
+            >
+              <ChevronLeft size={14} />
+            </button>
+          )}
+          <CalendarDays />
+          {modeDays.length > 1 && d ? (
+            <Select
+              size="small"
+              variant="borderless"
+              aria-label="选择业务日期"
+              className="daySelect"
+              popupMatchSelectWidth={false}
+              value={d.day}
+              options={modeDays.map((x) => ({
+                value: x.day,
+                label: x.day.replace('-', ' 年 ').replace('-', ' 月 ') + ' 日',
+              }))}
+              onChange={(val) => pickDay(val)}
+            />
+          ) : (
+            <span>{d ? d.day.replace('-', ' 年 ').replace('-', ' 月 ') + ' 日' : '读取日期…'}</span>
+          )}
+          {modeDays.length > 1 && (
+            <button
+              type="button"
+              className="dayStep"
+              aria-label="后一天"
+              disabled={!nextDay}
+              onClick={() => nextDay && pickDay(nextDay.day)}
+            >
+              <ChevronRight size={14} />
+            </button>
+          )}
+        </span>
         <UserMenu scope="shop_monitor" />
       </header>
       <Sidebar expanded={expanded} filters={filters} type={view.type} />

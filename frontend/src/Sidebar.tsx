@@ -5,9 +5,10 @@ import {
   MonitorDot,
   PanelLeftClose,
   PanelLeftOpen,
+  TrendingUp,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { sections, toPage, sectionOf, type Filters } from './routes'
+import { industryPages, sections, toPage, sectionOf, type Filters } from './routes'
 import './sidebar.css'
 
 export function FoldButton({ expanded, toggle }: { expanded: boolean; toggle: () => void }) {
@@ -88,12 +89,15 @@ export function Sidebar({
   expanded,
   filters,
   type,
+  industryView = '',
 }: {
   expanded: boolean
   filters: Filters
   type: string
+  industryView?: string
 }) {
-  const current = sectionOf(type)?.path ?? '/'
+  const isIndustry = type === 'industry'
+  const current = isIndustry ? '/industry' : (sectionOf(type)?.path ?? '/')
   function entry(to: string, label: string, Icon: typeof MonitorDot, selected: boolean) {
     return (
       <div key={to} className={'navLine' + (selected ? ' selected' : '')}>
@@ -116,7 +120,7 @@ export function Sidebar({
       toPage({ type: Object.keys(tabs)[0] }, filters),
       path === '/' ? '经营总览' : heading,
       icon,
-      current === path,
+      !isIndustry && current === path,
     )
   return (
     <aside id="businessNav" aria-label="业务导航">
@@ -126,9 +130,26 @@ export function Sidebar({
         icon={MonitorDot}
         storageKey="shop-pulse.group"
         expanded={expanded}
-        active={current !== '/data'}
+        active={!isIndustry && current !== '/data'}
       >
         {sections.filter((s) => s.path !== '/data').map(shopLink)}
+      </NavGroup>
+      <NavGroup
+        id="industrySections"
+        label="行业监控"
+        icon={TrendingUp}
+        storageKey="shop-pulse.industry"
+        expanded={expanded}
+        active={isIndustry}
+      >
+        {industryPages.map(({ view, title, icon }) =>
+          entry(
+            view ? '/industry?view=' + view : '/industry',
+            title,
+            icon,
+            isIndustry && industryView === view,
+          ),
+        )}
       </NavGroup>
       <div className="navGroup">{sections.filter((s) => s.path === '/data').map(shopLink)}</div>
     </aside>

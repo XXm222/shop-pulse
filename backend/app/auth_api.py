@@ -12,12 +12,13 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .auth_store import ALL_APPS, AuthStore, verify_password
 
-AppName = Literal["shop_monitor"]
+AppName = Literal["shop_monitor", "industry_monitor"]
 RoleName = Literal["admin", "operator", "viewer"]
 
 SESSION_COOKIES: dict[str, tuple[str, str]] = {
     "local": ("sp_session", "sp_csrf"),
     "shop_monitor": ("sp_session", "sp_csrf"),
+    "industry_monitor": ("sp_session", "sp_csrf"),
 }
 
 
@@ -180,6 +181,14 @@ def require_shop_read(req: Request):
 
 def require_shop_write(req: Request):
     return enforce_app_access(req, "shop_monitor", write=True)
+
+
+def require_industry_read(req: Request):
+    return enforce_app_access(req, "industry_monitor", write=False)
+
+
+def require_industry_write(req: Request):
+    return enforce_app_access(req, "industry_monitor", write=True)
 
 
 def require_admin(req: Request, app: AppName | None = Query(default=None)) -> AuthContext:

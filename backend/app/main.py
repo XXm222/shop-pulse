@@ -15,6 +15,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from .analysis import dashboard
 from .auth_api import (
     AuthConfig,
+    require_industry_read,
     require_shop_read,
     require_shop_write,
     router as auth_router,
@@ -22,6 +23,12 @@ from .auth_api import (
 from .auth_store import AuthStore
 from .chat_store import ChatStore
 from .collector_api import collector_router
+from .industry_collection import router as collection_router
+from .industry_db import load
+from .industry_demo import make_demo
+from .industry_intel import router as intel_router
+from .intel import local_store
+from .library import router as library_router
 from .mcp_server import build_mcp_server
 from .storage import Store, Transition
 
@@ -69,8 +76,8 @@ def create_app(
 
     api = FastAPI(
         lifespan=combined_lifespan,
-        title="ShopPulse 多平台电商监控与客服质检",
-        version="0.1.0",
+        title="ShopPulse 多平台电商监控、客服质检与行业监控",
+        version="0.2.0",
         docs_url="/docs",
         redoc_url=None,
     )
@@ -81,9 +88,15 @@ def create_app(
     api.state.collector_api_token = resolved_collector_token
     api.state.allowed_origins = cfg.allowed_origins
     api.state.mcp_server = mcp_server
+    api.state.db_path_override = database is not None
+    api.state.rd_dir = db_path.parent / "industry-intel" if database is not None else local_store.WORK
+    api.state.intel_active = False
 
     api.include_router(auth_router)
+    api.include_router(library_router)
     api.include_router(collector_router)
+    api.include_router(intel_router)
+    api.include_router(collection_router)
     api.router.routes.append(mcp_route)
     api.add_middleware(GZipMiddleware, minimum_size=1500)
     api.add_middleware(
@@ -94,6 +107,27 @@ def create_app(
     @api.get("/api/health", tags=["系统基础"], summary="服务健康检查")
     def health():
         return {"status": "ok", "service": "shop-pulse"}
+
+    @api.get(
+        "/api/industry/demo",
+        tags=["行业监控"],
+        summary="获取行业五平台离线演示数据",
+        dependencies=[Depends(require_industry_read)],
+    )
+    def industry_demo(category: Literal["bath", "foot", "baby"] = "bath"):
+        return make_demo(category)
+
+    @api.get(
+        "/api/industry/overview",
+        tags=["行业监控"],
+        summary="获取行业分析首轮快照（无本地快照时自动回退演示数据）",
+        dependencies=[Depends(require_industry_read)],
+    )
+    def industry_overview():
+        snap = ROOT / "industry" / "overview.json"
+        if snap.is_file():
+            return load(snap)
+        return make_demo("bath")
 
     @api.get(
         "/api/datasets",
@@ -147,6 +181,7 @@ def create_app(
         for route in (
             "login",
             "api-docs",
+            "industry",
             "reputation",
             "stores",
             "products",

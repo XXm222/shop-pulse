@@ -123,8 +123,13 @@ async function get<T>(path: string, signal: AbortSignal): Promise<T> {
   return res.json()
 }
 
-// Use the latest collected chat day, which may differ from the sales snapshot date.
-export async function readTrend(signal: AbortSignal, platform: string): Promise<TrendData | null> {
+// Align 7-day chat trend with the selected sales snapshot date when viewing history,
+// while still falling back to the latest collected chat day if sales is ahead of chat.
+export async function readTrend(
+  signal: AbortSignal,
+  platform: string,
+  targetDay?: string,
+): Promise<TrendData | null> {
   const meta = await get<Overview>('overview', signal)
   const matches = meta.available_shops.filter((s) => platformName(s.platform) === platform)
   if (platform && !matches.length) return null
@@ -132,7 +137,11 @@ export async function readTrend(signal: AbortSignal, platform: string): Promise<
   const suffix = scope ? '&shop_key=' + encodeURIComponent(scope) : ''
   const available = meta.available_days
   if (!available.length) return null
-  const dates = datesEnding(available[0])
+  const anchor =
+    targetDay && (available.includes(targetDay) || targetDay <= available[0])
+      ? targetDay
+      : available[0]
+  const dates = datesEnding(anchor)
   const summaries = await Promise.all(
     dates.map((day) =>
       available.includes(day) ? get<Overview>('overview?day=' + day + suffix, signal) : null,

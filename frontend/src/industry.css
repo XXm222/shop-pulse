@@ -1,0 +1,813 @@
+#app main.industryFrame {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  padding: var(--gap);
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+}
+#app .workspace.market {
+  display: grid;
+  grid-template-rows: 2.28em 5.95em minmax(0, 1.08fr) minmax(0, 1.08fr) minmax(0, 0.96fr) 2.7em;
+  gap: var(--gap);
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  color: #182b36;
+  font-variant-numeric: tabular-nums;
+}
+#app .workspace.market.live {
+  grid-template-rows: 2.28em 5.75em minmax(0, 1.08fr) minmax(0, 1.08fr) minmax(0, 0.96fr) 2.7em;
+}
+#app .workspace.market.live:has(.liveNotice) {
+  grid-template-rows: 2.28em auto 5.75em minmax(0, 1.08fr) minmax(0, 1.08fr) minmax(0, 0.96fr) 2.7em;
+}
+.market .fill {
+  flex: 1;
+}
+.market button:not(.ant-btn) {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  min-width: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.market h1,
+.market h2 {
+  margin: 0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.market h1 {
+  font-size: 1.52em;
+}
+.market .mToolbar,
+.market .mKPIs,
+.market .marketBottom,
+.market .mHead,
+.market .mFoot,
+.market .mSub {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.market .mToolbar {
+  gap: 0.8em;
+  padding: 0 0.3em;
+}
+.market .mToolbar > span {
+  font-size: max(0.9em, 12px);
+  color: #4b5f6f;
+  padding: 0.25em 0.65em;
+  border-radius: 5px;
+  background: #f3f6f8;
+}
+.market .mToolbar .ant-btn {
+  font-size: max(0.92em, 12.5px);
+  height: 2.35em;
+}
+.market .mToolbar .ant-btn:last-child {
+  color: #006e70;
+  border-color: #abcbca;
+}
+#app .market .coverageBtn {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-size: 0.9em;
+  color: #586c7b;
+  padding: 0 0.6em;
+  background: transparent;
+}
+.market .coverageBtn i {
+  display: inline-block;
+  background: #c38523;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.market .mKPIs,
+.market section,
+.market .marketBottom {
+  border: 1px solid #dfe6ea;
+  border-radius: 9px;
+  background: #fff;
+  min-width: 0;
+  min-height: 0;
+}
+.market .mKPIs {
+  padding: 0.68em 0;
+}
+#app .market .mKPIs button {
+  flex: 1;
+  align-items: start;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.14em;
+  padding: 0 0.85em;
+  white-space: nowrap;
+  height: 100%;
+  overflow: hidden;
+}
+#app .market .mKPIs button small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#app .market .mKPIs button + button {
+  border-left: 1px solid #e2e8ec;
+}
+.market .mKPIs button > span {
+  display: flex;
+  align-items: center;
+  gap: 0.42em;
+  font-size: 0.92em;
+  font-weight: 500;
+  color: #455663;
+}
+.market .mKPIs button b {
+  font-size: 1.5em;
+  line-height: 1.26;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+}
+.market:not(.live) .mKPIs button:first-child b,
+.market:not(.live) .mKPIs button:nth-child(2) b,
+.market.live .mKPIs button.kpi-primary b {
+  color: #006e70;
+}
+.market.live .mKPIs button.kpi-alert b {
+  color: #bf512e;
+}
+.market .mKPIs small {
+  font-size: 0.84em;
+  color: #5c7080;
+}
+.market .platform {
+  width: 1.19em;
+  height: 1.19em;
+  vertical-align: middle;
+  flex: none;
+}
+.market .marketUpper,
+.market .marketExtra,
+.market .marketLower {
+  display: grid;
+  gap: var(--gap);
+  flex: none;
+  align-items: stretch;
+  min-height: 0;
+  min-width: 0;
+}
+.market .marketUpper {
+  grid-template-columns: 1.1fr 0.96fr 1.07fr;
+}
+.market .marketLower {
+  grid-template-columns: 1.03fr 1.33fr 0.92fr;
+}
+.market section {
+  display: flex;
+  flex-direction: column;
+  padding: 0.62em 0.92em 0.42em;
+  overflow: hidden;
+  height: 100%;
+  min-height: 0;
+}
+.market .mHead {
+  gap: 0.8em;
+  flex: none;
+  justify-content: space-between;
+  min-height: 1.95em;
+}
+.market .mHead h2 {
+  font-size: 1.1em;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.market .mHead small,
+.market .rankMeta {
+  font-size: 0.88em;
+  color: #637381;
+}
+.market .rankMeta {
+  margin-right: auto;
+}
+.market .ant-segmented {
+  font-size: 0.88em;
+  background: #f3f6f8;
+  color: #4b5e69;
+}
+.market .ant-segmented .ant-segmented-item-label {
+  line-height: 1.95;
+  min-height: 0;
+  padding: 0 0.65em;
+}
+.market .ant-segmented-item-selected {
+  color: #006f70;
+  font-weight: 600;
+}
+.market .mFoot,
+.market .mSub {
+  font-size: 0.84em;
+  color: #5b6e7d;
+  flex: none;
+  line-height: 1.5;
+  gap: 0.38em;
+}
+.market .mFoot {
+  padding-top: 0.34em;
+  border-top: 1px solid #e8edf0;
+  justify-content: space-between;
+}
+.market .mSub {
+  margin: 0.44em 0 0.3em;
+}
+#app .market .more {
+  color: #00777a;
+  gap: 1px;
+  font-weight: 500;
+}
+.market .marketFindings h2 {
+  color: #006e70;
+}
+.market .findRows,
+.market .demandRows,
+.market .marketRows,
+.market .mentions {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+#app .market .findRows button {
+  flex: 1;
+  min-height: 0;
+  gap: 0.74em;
+  text-align: left;
+}
+.market .findRows button + button,
+.market .marketRows button + button {
+  border-top: 1px solid #ecf0f2 !important;
+}
+.market .findRows button > span {
+  background: #eef5ff;
+  color: #3166a2;
+  font-size: 0.86em;
+  flex: none;
+  font-weight: 600;
+  padding: 0.19em 0.47em;
+  border-radius: 4px;
+}
+.market .findRows button:nth-child(2) > span {
+  background: #fff4e8;
+  color: #aa621e;
+}
+.market .findRows button:last-child > span {
+  background: #e8f6f3;
+  color: #00766c;
+}
+.market .findRows button > div {
+  min-width: 0;
+  flex: 1;
+}
+.market .findRows button > b,
+.market .findRows button b {
+  font-weight: 600;
+  font-size: 0.98em;
+}
+.market .findRows button b,
+.market .findRows small,
+.market .demandRows span,
+.market .productCell b,
+.market .productCell small,
+.marketBottom button span {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.market .findRows button > svg,
+.market .marketBottom svg {
+  color: #8299a6;
+  flex: none;
+}
+.market .findRows small {
+  font-size: 0.86em;
+  color: #627481;
+  margin-top: 0.21em;
+}
+.market .mKey {
+  display: flex;
+  align-items: center;
+  gap: 0.36em;
+  margin-left: auto;
+}
+.market .mKey i {
+  width: 0.7em;
+  height: 0.7em;
+  background: #326faa;
+  border-radius: 2px;
+}
+.market .mKey i + i {
+  background: #bad5f0;
+  margin-left: 0.5em;
+}
+#app .market .demandRows button {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  gap: 0.6em;
+  font-size: 0.93em;
+  grid-template-columns: 34% minmax(0, 1fr) 6.55em;
+  text-align: left;
+}
+.market .demandRows button > div,
+.market .mentions button > div {
+  display: flex;
+  flex: 1;
+  height: 0.66em;
+  background: #f0f3f6;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.market .demandRows button i {
+  background: #326faa;
+}
+.market .demandRows button em {
+  background: #bad5f0;
+}
+.market .demandRows b,
+.market .mentions b {
+  font-weight: 600;
+  text-align: right;
+}
+.market .priceBars {
+  flex: 1;
+  margin: 0.4em 0;
+}
+.market .marketBottom {
+  padding: 0.3em 0.6em;
+}
+.market .marketBottom strong {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  font-size: 0.91em;
+  padding: 0 0.75em;
+}
+#app .market .marketBottom button {
+  justify-content: center;
+  flex: 1;
+  gap: 0.5em;
+  font-size: 0.9em;
+  border-left: 1px solid var(--hairline);
+  padding: 0 0.6em;
+}
+#app .market button:not(.ant-btn):enabled:hover {
+  background: #f2f8f8;
+  color: #00777a;
+}
+#app .market button:focus-visible {
+  outline: 2px solid #00847b;
+  outline-offset: -1px;
+}
+.industryEvidence .proofTools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+  color: #556b77;
+}
+.industryEvidence .proofTools .ant-input-affix-wrapper {
+  max-width: 330px;
+}
+.industryEvidence .proofTools span:nth-last-child(2) {
+  margin-left: auto;
+}
+.industryEvidence .proofNote {
+  background: #f5f8fa;
+  padding: 12px 16px;
+  line-height: 1.65;
+  color: #445a69;
+  border-radius: 7px;
+}
+.proofRow {
+  cursor: pointer;
+}
+.industryEvidence dl {
+  border: 1px solid #e3e9ee;
+  border-radius: 7px;
+}
+.industryEvidence dl div {
+  display: grid;
+  grid-template-columns: 144px 1fr;
+  border-bottom: 1px solid #e9eef1;
+}
+.industryEvidence dl div:last-child {
+  border-bottom: 0;
+}
+.industryEvidence dt,
+.industryEvidence dd {
+  margin: 0;
+  padding: 11px 16px;
+}
+.industryEvidence dt {
+  color: #546675;
+  background: #f6f8f9;
+}
+.industryEvidence small {
+  color: #637487;
+}
+#app .market .mToolbar > .coverageBtn {
+  display: flex;
+  align-items: center;
+  gap: 0.46em;
+  background: none;
+}
+.market .dayNote {
+  font-size: 0.89em;
+  color: #566877;
+}
+.market .marketExtra {
+  grid-template-columns: 1fr 0.94fr 1.1fr 1.07fr;
+}
+.market .mKPIs {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  padding: 0.45em 0;
+}
+.market:not(.live) .mKPIs button:nth-child(6) b {
+  color: #087c59;
+}
+.market:not(.live) .mKPIs button:nth-child(8) b {
+  color: #bf512e;
+}
+.market:not(.live) .mKPIs button:nth-child(2) b {
+  color: #182b36;
+}
+.market .mHead {
+  gap: 0.42em;
+  min-height: 1.86em;
+}
+.market .ant-segmented {
+  font-size: 0.85em;
+}
+.market .ant-segmented .ant-segmented-item-label {
+  padding: 0 0.5em;
+  line-height: 1.8;
+}
+.market .compactList {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.market .compactList button,
+.market .marketRows button,
+.market .mentions button {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  line-height: 1.26;
+  text-align: left;
+}
+.market .marketRows button + button,
+.movers .compactList button + button,
+.termMatrix .compactList button + button,
+.marketVoices .compactList button + button {
+  border-top: 1px solid #ecf0f2;
+}
+.market .rise {
+  color: #007957;
+}
+.market .fall {
+  color: #c94028;
+}
+.market .debut {
+  color: #a36811;
+}
+#app .market .findRows button {
+  gap: 0.55em;
+}
+#app .market .findRows button b {
+  font-weight: 500;
+  font-size: 0.94em;
+}
+.market .findRows small {
+  font-size: 0.83em;
+  line-height: 1.27;
+  margin-top: 0.14em;
+}
+.market .feedbackBody {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 35% 1fr;
+  gap: 5%;
+  min-height: 0;
+  margin: 0 0 0.3em;
+}
+.market .feedbackBody.showTags {
+  grid-template-columns: 1fr;
+}
+.feedbackRing {
+  position: relative;
+}
+.feedbackRing .industryRing,
+.feedbackRing > div:last-child {
+  position: absolute;
+  inset: 0;
+}
+.feedbackRing > div:last-child {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  line-height: 1.2;
+}
+.feedbackRing b {
+  font-size: 1.54em;
+}
+.feedbackRing small {
+  font-size: 0.81em;
+  color: #546676;
+}
+#app .market .mentions button {
+  font-size: 0.92em;
+  gap: 0.58em;
+}
+.market .mentions button > i {
+  border-radius: 50%;
+  width: 0.69em;
+  height: 0.69em;
+}
+.market .mentions button > span {
+  flex: 1;
+  white-space: nowrap;
+}
+.market .mentions button > small {
+  color: #526371;
+  text-align: right;
+  font-size: 1em;
+  width: 3em;
+}
+.market .mentions button b {
+  min-width: 3.8em;
+}
+.market .showTags .mentions span {
+  flex: 0 0 4.5em;
+}
+.market .showTags .mentions b {
+  width: 5em;
+}
+.market .moveStats {
+  display: flex;
+  align-items: center;
+  gap: 1.22em;
+  margin: 0.5em 0 0.12em;
+  font-size: 0.88em;
+}
+.market .moveStats small {
+  margin-left: auto;
+  font-size: 0.96em;
+  color: #526879;
+}
+#app .market .movers .compactList button {
+  font-size: 0.94em;
+  gap: 0.63em;
+}
+.market .clipName,
+.market .marketRows button b,
+.market .marketRows button small,
+.market .marketVoices button span,
+.termMatrix .compactList button span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.market .clipName {
+  flex: 1;
+  font-weight: 500;
+}
+.market .movers .compactList strong {
+  min-width: 4em;
+  text-align: right;
+}
+.market .movers .oldRank {
+  font-variant-numeric: tabular-nums;
+}
+.rankLine {
+  flex: 1;
+  margin-bottom: 0.22em;
+}
+.market .popKey {
+  margin-left: auto;
+}
+.market .competitors {
+  display: grid;
+  grid-template-columns: minmax(0, 37%) minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  gap: 0.68em;
+  padding: 0.42em 0 0.4em;
+}
+.market .selectedProduct {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  border-right: 1px solid #e2e9ee;
+  padding-right: 0.78em;
+  min-width: 0;
+}
+#app .market .selectedProduct button {
+  font-weight: 600;
+  font-size: 0.93em;
+}
+.market .selectedProduct strong {
+  font-size: 1.33em;
+  letter-spacing: -0.025em;
+  color: #007576;
+  line-height: 1.35;
+}
+.market .selectedProduct > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  font-size: 0.87em;
+  line-height: 1.36;
+}
+.market .selectedProduct > div span {
+  color: #657585;
+}
+.market .selectedProduct > div b {
+  font-weight: 500;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#app .market .marketRows button {
+  gap: 0.55em;
+  padding: 0 0.4em;
+  font-size: 0.91em;
+  line-height: 1.21;
+}
+.market .marketRows button > span {
+  color: #66798b;
+  font-weight: 500;
+}
+.market .marketRows button > div {
+  flex: 1;
+  min-width: 0;
+}
+.market .marketRows button b,
+.market .marketRows button small {
+  display: block;
+}
+.market .marketRows button small {
+  font-size: 0.92em;
+  color: #617181;
+  margin-top: 0.09em;
+}
+.market .marketRows button strong {
+  font-size: 0.97em;
+  font-weight: 500;
+}
+#app .market .marketRows button.chosen {
+  box-shadow: inset 2px 0 #148882;
+  background: #e9f5f4;
+  border-radius: 4px;
+  color: #006d70;
+}
+.market .marketRank .mFoot span {
+  margin-right: auto;
+}
+.market .marketRank .more + .more {
+  margin-left: 0.65em;
+}
+.market .marketExtra .mHead h2 {
+  font-size: 1.05em;
+}
+.market .marketExtra .mHead {
+  margin-bottom: 0.21em;
+}
+.market .marketExtra .mSub {
+  font-size: 0.8em;
+  margin: 0.14em 0;
+}
+.market .marketExtra .mFoot {
+  font-size: 0.84em;
+}
+#app .market .titleWords .compactList button {
+  font-size: 0.9em;
+  gap: 0.84em;
+}
+.titleWords button > span {
+  width: 3.25em;
+}
+.titleWords .miniTrack {
+  display: block;
+  flex: 1;
+  background: #ecf3f5;
+  height: 0.58em;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.miniTrack i {
+  display: block;
+  background: #229793;
+  height: 100%;
+  border-radius: 3px;
+}
+.titleWords button b,
+.titleWords button small {
+  text-align: right;
+  width: 3.6em;
+  white-space: nowrap;
+}
+.titleWords button small {
+  font-size: 1em;
+  color: #556779;
+}
+#app .market .termMatrix .compactList button,
+.termMatrix .matrixLabel {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1.14fr;
+  align-items: center;
+  gap: 0.2em;
+  text-align: right;
+  font-size: 0.87em;
+  padding: 0 0.26em;
+}
+.market .termMatrix .matrixLabel {
+  background: #f3f6f8;
+  height: 1.82em;
+  color: #536674;
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+.termMatrix .matrixLabel span:first-child,
+.termMatrix .compactList button span {
+  text-align: left;
+}
+.termMatrix .compactList button b {
+  font-weight: 500;
+  white-space: nowrap;
+}
+.termMatrix .compactList button:nth-child(3) b:first-of-type {
+  color: #00777a;
+  font-weight: 600;
+}
+#app .market .marketVoices .compactList button {
+  font-size: 0.92em;
+  gap: 0.55em;
+}
+.market .marketVoices button span {
+  flex: 1;
+  min-width: 0;
+}
+.market .marketVoices button em {
+  padding: 0.22em 0.42em;
+  background: #fcefe9;
+  border-radius: 3px;
+  font-size: 0.9em;
+  color: #b34829;
+  white-space: nowrap;
+  font-style: normal;
+}
+.marketVoices .compactList svg {
+  color: #718896;
+}
+@media (max-height: 810px) {
+  .market section {
+    padding: 0.46em 0.8em 0.34em;
+  }
+  .market .mHead {
+    min-height: 1.68em;
+  }
+  .market .mSub {
+    margin: 0.2em 0 0.08em;
+  }
+  .market .mFoot {
+    padding-top: 0.22em;
+  }
+  #app .market .marketRows button {
+    line-height: 1.1;
+  }
+  .market .marketRows button small {
+    margin-top: 0;
+  }
+  .market .competitors {
+    padding: 0.24em 0;
+  }
+  .market .findRows small {
+    margin-top: 0;
+  }
+}

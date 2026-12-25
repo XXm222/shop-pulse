@@ -1,0 +1,63 @@
+#app .market .mToolbar .ant-select {
+  width: 10em;
+  font-size: 0.96em;
+  height: 2.3em;
+}
+#app .market .demoMetrics {
+  grid-template-columns: 1.12fr 1fr 1fr 1.07fr 0.91fr 1.06fr 0.9fr 1fr;
+}
+#app .market .demoMetrics button {
+  padding-inline: 0.83em;
+}
+#app .market .demoMetrics b {
+  font-size: 1.43em;
+}
+#app .market .demoTrend .mHead {
+  gap: 0.4em;
+}
+#app .demoTrend h2 {
+  margin-right: auto;
+}
+.market .trendKeys {
+  display: flex;
+  gap: 0.82em;
+  margin: 0.44em 0 0.17em;
+  font-size: 0.81em;
+}
+.trendKeys i {
+  height: 0.68em;
+  width: 0.68em;
+  border-radius: 2px;
+}
+#app .market .trendKeys button {
+  gap: 0.26em;
+}
+#app .market .marketVoices button .positive {
+  color: #08735f;
+  background: #eaf7f1;
+}
+#app .market .demoRank .mHead .ant-segmented-item-label {
+  padding-inline: 0.42em;
+}
+.demoDetail {
+  margin-bottom: 16px;
+}
+.demoDetail > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.demoDetail b {
+  margin-right: auto;
+}
+.demoDetail .demoHistory {
+  width: 100%;
+  height: 230px;
+  margin-top: 12px;
+}
+@media (max-height: 800px) {
+  .market .trendKeys {
+    margin: 0.24em 0 0.04em;
+  }
+}

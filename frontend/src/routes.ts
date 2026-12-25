@@ -1,6 +1,12 @@
 import { createContext } from 'react'
 import {
   LayoutDashboard,
+  PanelsTopLeft,
+  Newspaper,
+  ListOrdered,
+  Library,
+  Tags,
+  History,
   MessagesSquare,
   Store,
   Package,
@@ -11,6 +17,18 @@ import {
   Headphones,
 } from 'lucide-react'
 import type { View } from './model'
+
+export const industryPages = [
+  { view: '', title: '行业总览', icon: PanelsTopLeft },
+  { view: 'intel', title: '行业情报', icon: Newspaper },
+  { view: 'products', title: '竞品库', icon: Library },
+  { view: 'positions', title: '搜索排名', icon: ListOrdered },
+  { view: 'keywords', title: '关键词管理', icon: Tags },
+  { view: 'history', title: '采集管理', icon: History },
+]
+
+export const industryPage = (view: string | null) =>
+  industryPages.find((x) => x.view === view) ?? industryPages[0]
 
 interface Section {
   path: string
@@ -62,7 +80,7 @@ export const sections: Section[] = [
   },
 ]
 
-export type Filters = { mode: string; platform: string; team: string }
+export type Filters = { mode: string; platform: string; team: string; day?: string }
 
 export function sectionOf(type: string) {
   return sections.find((s) => Object.hasOwn(s.tabs, type))
@@ -71,6 +89,7 @@ export function sectionOf(type: string) {
 export function toPage(v: View, f: Filters) {
   const section = sectionOf(v.type)!
   const p = new URLSearchParams({ mode: f.mode })
+  if (f.day) p.set('day', f.day)
   if (f.platform) p.set('platform', f.platform)
   const team = v.type === 'stores' && v.key ? String(v.key) : f.team
   if (team && f.mode === 'demo') p.set('team', team)
@@ -86,10 +105,13 @@ export function parseLocation(path: string, search: string) {
   const p = new URLSearchParams(search)
   const section = sections.find((s) => s.path === (path.replace(/\/$/, '') || '/')) || sections[0]
   const mode = p.get('mode') === 'real' ? 'real' : 'demo'
+  const rawDay = p.get('day') || ''
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(rawDay) ? rawDay : ''
   const filters = {
     mode,
     platform: p.get('platform') || '',
     team: mode === 'demo' ? p.get('team') || '' : '',
+    day,
   }
   const asked = p.get('view') || ''
   const type = Object.hasOwn(section.tabs, asked) ? asked : Object.keys(section.tabs)[0]

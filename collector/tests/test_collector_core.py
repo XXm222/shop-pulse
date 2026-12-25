@@ -166,7 +166,7 @@ def test_engine_runs_different_bit_windows_concurrently(tmp_path: Path):
         runtime_dir=tmp_path / "runtime",
         shop_executor=fake_exec,
     )
-    res = eng.run_once(run_shops=True)
+    res = eng.run_once(run_shops=True, run_industry=False)
     assert res["ok"] is True
     assert len(res["shops"]) == 2
     assert active["peak"] == 2
@@ -211,7 +211,7 @@ def test_same_platform_shops_serialize_and_circuit_break_on_risk(tmp_path: Path)
         runtime_dir=tmp_path / "runtime",
         shop_executor=fake_exec,
     )
-    res = eng.run_once(run_shops=True)
+    res = eng.run_once(run_shops=True, run_industry=False)
     assert res["ok"] is True
     assert pdd_active["peak"] == 1
     by_key = {item["shop_key"]: item for item in res["shops"]}

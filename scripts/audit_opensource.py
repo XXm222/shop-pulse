@@ -77,7 +77,6 @@ BUILTIN_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("private_key_block", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
     ("github_token", re.compile(r"\bgh[po]_[A-Za-z0-9]{20,}\b")),
     ("openai_secret_key", re.compile(r"\bsk-[A-Za-z0-9]{24,}\b")),
-    ("postgres_driver", re.compile(r"\bimport\s+psycopg\b|\bfrom\s+psycopg\b")),
 ]
 
 

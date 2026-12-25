@@ -5,6 +5,7 @@ import {
   Badge,
   Button,
   Card,
+  Checkbox,
   Col,
   Divider,
   Drawer,
@@ -29,7 +30,10 @@ import {
 import type { ColumnsType } from 'antd/es/table'
 import {
   Activity,
+  ChevronDown,
+  ChevronUp,
   Copy,
+  Globe,
   Layers,
   Monitor,
   Pause,
@@ -39,6 +43,7 @@ import {
   Send,
   Settings,
   ShieldCheck,
+  Smartphone,
   Store,
   Terminal,
   Trash2,
@@ -61,6 +66,48 @@ interface ShopConfig {
   chat_enabled?: boolean
 }
 
+interface MobileIndustryConfig {
+  enabled: boolean
+  start_hour: number
+  serial: string
+  platforms: string[]
+  keywords: string[]
+  keyword_limit: number
+  search_limit: number
+  detail_limit: number
+  max_reviews: number
+  capture_thumbs: boolean
+}
+
+interface MobileDeviceInfo {
+  serial: string
+  state: string
+  model: string
+  android_version: string
+  width: number
+  height: number
+  ready: boolean
+}
+
+interface MobilePlatformStatus {
+  platform: string
+  label: string
+  day: string
+  state: string
+  searches: number
+  details: number
+  message: string
+  updated_at: string
+}
+
+interface IndustryChannel {
+  enabled: boolean
+  bit_seq: number
+  bit_name: string
+  credential_ref: string
+  auto_open_window?: boolean | null
+}
+
 interface CollectorStateResponse {
   config: {
     node_id: string
@@ -76,6 +123,11 @@ interface CollectorStateResponse {
       max_concurrency?: number
       shop_stagger_seconds?: number
     }
+    industry: {
+      enabled: boolean
+      channels: Record<string, IndustryChannel>
+    }
+    mobile_industry?: MobileIndustryConfig
     chat?: {
       enabled: boolean
       lookback_days: number
@@ -105,9 +157,11 @@ interface CollectorStateResponse {
     paused: boolean
     running_task: string
     running_chat_task?: string
+    running_mobile_task?: string
     last_heartbeat_ok: boolean | null
     last_heartbeat_at: string | null
     last_heartbeat_error: string
+    server_industry_enabled: boolean | null
     last_cycle_at: string | null
     outbox_pending: number
     shop_statuses: Record<
@@ -139,6 +193,14 @@ interface CollectorStateResponse {
         updated_at: string
       }
     >
+    mobile_status?: {
+      last_run: string | null
+      last_done_date?: string
+      summary: string
+      error: string
+      device?: { serial?: string; model?: string; android_version?: string; width?: number; height?: number } | null
+      platforms: Record<string, MobilePlatformStatus>
+    }
     auth_guard: Record<
       string,
       {
@@ -180,7 +242,9 @@ async function apiRequest<T = any>(method: string, path: string, body?: unknown)
 export function CollectorApp() {
   const { message } = AntdApp.useApp()
   const [state, setState] = useState<CollectorStateResponse | null>(null)
-  const [activeTab, setActiveTab] = useState<'shops' | 'settings' | 'logs'>('shops')
+  const [activeTab, setActiveTab] = useState<'shops' | 'industry' | 'settings' | 'logs'>('shops')
+  const [industryMode, setIndustryMode] = useState<'mobile' | 'pc'>('mobile')
+  const [expandedChannel, setExpandedChannel] = useState<string | null>(null)
   const [platformFilter, setPlatformFilter] = useState<string>('all')
   const [searchText, setSearchText] = useState('')
   const [logLevel, setLogLevel] = useState<string>('all')
@@ -192,12 +256,47 @@ export function CollectorApp() {
     profiles: [],
   })
 
+  // Mobile ADB devices & config draft
+  const [mobileDevices, setMobileDevices] = useState<{
+    ok: boolean
+    adb_available?: boolean
+    ready_count?: number
+    devices: MobileDeviceInfo[]
+    error?: string
+  }>({ ok: false, devices: [] })
+  const [mobileDraft, setMobileDraft] = useState<{
+    enabled: boolean
+    start_hour: number
+    platforms: string[]
+    keywords_text: string
+    keyword_limit: number
+    search_limit: number
+    detail_limit: number
+    max_reviews: number
+    capture_thumbs: boolean
+  }>({
+    enabled: true,
+    start_hour: 10,
+    platforms: ['pdd', 'douyin', 'taobao', 'jd'],
+    keywords_text: '',
+    keyword_limit: 7,
+    search_limit: 20,
+    detail_limit: 2,
+    max_reviews: 16,
+    capture_thumbs: true,
+  })
+
   // Shop Drawer state
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [editingShop, setEditingShop] = useState<ShopConfig | null>(null)
   const [shopKeyTouched, setShopKeyTouched] = useState(false)
   const [shopForm] = Form.useForm()
   const [settingsForm] = Form.useForm()
+
+  // Channel form drafts
+  const [channelDrafts, setChannelDrafts] = useState<
+    Record<string, { enabled: boolean; bit_seq: number; bit_name: string; account: string; password: string }>
+  >({})
 
   const loadState = useCallback(
     async (syncForms = false) => {
@@ -216,6 +315,31 @@ export function CollectorApp() {
             max_concurrency: data.config.schedule.max_concurrency ?? 2,
             shop_stagger_seconds: data.config.schedule.shop_stagger_seconds ?? 15,
           })
+          const drafts: typeof channelDrafts = {}
+          for (const [chName, ch] of Object.entries(data.config.industry.channels || {})) {
+            drafts[chName] = {
+              enabled: ch.enabled,
+              bit_seq: ch.bit_seq,
+              bit_name: ch.bit_name || '',
+              account: '',
+              password: '',
+            }
+          }
+          setChannelDrafts(drafts)
+          const mob = data.config.mobile_industry
+          if (mob) {
+            setMobileDraft({
+              enabled: Boolean(mob.enabled),
+              start_hour: Number(mob.start_hour ?? 10),
+              platforms: Array.isArray(mob.platforms) && mob.platforms.length ? mob.platforms : ['pdd', 'douyin', 'taobao', 'jd'],
+              keywords_text: (mob.keywords || []).join(', '),
+              keyword_limit: Number(mob.keyword_limit ?? 7),
+              search_limit: Number(mob.search_limit ?? 20),
+              detail_limit: Number(mob.detail_limit ?? 2),
+              max_reviews: Number(mob.max_reviews ?? 16),
+              capture_thumbs: mob.capture_thumbs !== false,
+            })
+          }
         }
       } catch (err: any) {
         message.error(`读取采集器状态失败：${err.message}`)
@@ -236,12 +360,73 @@ export function CollectorApp() {
     }
   }, [])
 
+  const loadMobileDevices = useCallback(async () => {
+    try {
+      const res = await apiRequest<{
+        ok: boolean
+        adb_available?: boolean
+        ready_count?: number
+        devices: MobileDeviceInfo[]
+        error?: string
+      }>('GET', '/api/mobile/devices')
+      setMobileDevices(res)
+    } catch {
+      setMobileDevices({ ok: false, devices: [], error: '检测失败' })
+    }
+  }, [])
+
   useEffect(() => {
     loadState(true)
     loadBitProfiles()
+    loadMobileDevices()
     const timer = window.setInterval(() => loadState(false), 5000)
     return () => window.clearInterval(timer)
-  }, [loadState, loadBitProfiles])
+  }, [loadState, loadBitProfiles, loadMobileDevices])
+
+  const handleSaveMobileConfig = async () => {
+    setLoadingAction('save-mobile')
+    try {
+      await apiRequest('PUT', '/api/mobile/config', {
+        enabled: mobileDraft.enabled,
+        start_hour: mobileDraft.start_hour,
+        platforms: mobileDraft.platforms,
+        keywords: mobileDraft.keywords_text,
+        keyword_limit: mobileDraft.keyword_limit,
+        search_limit: mobileDraft.search_limit,
+        detail_limit: mobileDraft.detail_limit,
+        max_reviews: mobileDraft.max_reviews,
+        capture_thumbs: mobileDraft.capture_thumbs,
+      })
+      message.success('手机真机采集配置已保存')
+      await loadState(true)
+    } catch (err: any) {
+      message.error(`保存失败：${err.message}`)
+    } finally {
+      setLoadingAction(null)
+    }
+  }
+
+  const handleRunMobile = async (platforms?: string[]) => {
+    const key = platforms && platforms.length === 1 ? `run-mob-${platforms[0]}` : 'run-mob-all'
+    setLoadingAction(key)
+    try {
+      const kws = mobileDraft.keywords_text
+        .replace(/，/g, ',')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+      await apiRequest('POST', '/api/actions/run-mobile', {
+        platforms: platforms && platforms.length ? platforms : mobileDraft.platforms,
+        keywords: kws.length ? kws : undefined,
+      })
+      message.success('已在后台启动手机真机采集，可在卡片状态或「运行日志」查看实时进度')
+      await loadState(false)
+    } catch (err: any) {
+      message.error(`启动失败：${err.message}`)
+    } finally {
+      setLoadingAction(null)
+    }
+  }
 
   const adaptedSet = useMemo(() => {
     return new Set((state?.supported_platforms || []).filter((p) => p.adapted).map((p) => p.id))
@@ -268,6 +453,9 @@ export function CollectorApp() {
     if (!state) return []
     const nums = new Set<number>()
     state.config.shops.filter((s) => s.enabled).forEach((s) => nums.add(s.bit_seq))
+    Object.values(state.config.industry.channels || {})
+      .filter((c) => c.enabled)
+      .forEach((c) => nums.add(c.bit_seq))
     return Array.from(nums).sort((a, b) => a - b)
   }, [state])
 
@@ -286,6 +474,7 @@ export function CollectorApp() {
         bit_seq: shop.bit_seq,
         bit_name: shop.bit_name,
         enabled: shop.enabled,
+        chat_enabled: shop.chat_enabled !== false,
         account: '',
         password: '',
       })
@@ -294,6 +483,7 @@ export function CollectorApp() {
         platform: 'pdd',
         team: '默认组',
         enabled: true,
+        chat_enabled: true,
       })
     }
     setDrawerOpen(true)
@@ -326,6 +516,31 @@ export function CollectorApp() {
       await loadState(false)
     } catch (err: any) {
       message.error(`删除失败：${err.message}`)
+    }
+  }
+
+  const handleSaveChannel = async (name: string) => {
+    const draft = channelDrafts[name]
+    if (!draft) return
+    try {
+      setLoadingAction(`ch-${name}`)
+      await apiRequest('PUT', `/api/industry/channels/${encodeURIComponent(name)}`, {
+        enabled: draft.enabled,
+        bit_seq: draft.bit_seq,
+        bit_name: draft.bit_name,
+        account: draft.account.trim() || undefined,
+        password: draft.password || undefined,
+      })
+      message.success(`${name} 行业通道已保存`)
+      setChannelDrafts((prev) => ({
+        ...prev,
+        [name]: { ...prev[name], account: '', password: '' },
+      }))
+      await loadState(false)
+    } catch (err: any) {
+      message.error(`保存失败：${err.message}`)
+    } finally {
+      setLoadingAction(null)
     }
   }
 
@@ -385,18 +600,21 @@ export function CollectorApp() {
     }
   }
 
-  const handleRunOnce = async (shopKey?: string) => {
+  const handleRunOnce = async (runShops: boolean, runIndustry: boolean, shopKey?: string) => {
     try {
-      setLoadingAction(shopKey ? `run-${shopKey}` : 'run-shops')
+      setLoadingAction(shopKey ? `run-${shopKey}` : runShops ? 'run-shops' : 'run-ind')
       await apiRequest('POST', '/api/actions/run-once', {
-        run_shops: true,
+        run_shops: runShops,
+        run_industry: runIndustry,
         shop_key: shopKey || undefined,
         force: Boolean(shopKey),
       })
       message.success(
         shopKey
           ? `已触发 ${shopKey} 单店日报与关联客服聊天补采`
-          : '已在后台启动全店日报与关联客服聊天采集，可在「运行日志」查看实时进度',
+          : runShops
+            ? '已在后台启动全店日报与关联客服聊天采集，可在「运行日志」查看实时进度'
+            : '已在后台启动行业采集，可在「运行日志」查看实时进度',
       )
       window.setTimeout(() => loadState(false), 1000)
     } catch (err: any) {
@@ -457,7 +675,29 @@ export function CollectorApp() {
   const handleToggleShopEnabled = async (shopKey: string, enabled: boolean) => {
     try {
       await apiRequest('PATCH', `/api/shops/${encodeURIComponent(shopKey)}/enabled`, { enabled })
-      message.success(enabled ? '已启用该店铺及关联客服聊天采集' : '已停用该店铺及关联客服聊天采集')
+      message.success(enabled ? '已启用该店铺采集' : '已停用该店铺采集')
+      await loadState(false)
+    } catch (err: any) {
+      message.error(err.message)
+    }
+  }
+
+  const handleToggleChatEnabled = async (shopKey: string, chatEnabled: boolean) => {
+    try {
+      await apiRequest('PATCH', `/api/shops/${encodeURIComponent(shopKey)}/chat-enabled`, {
+        chat_enabled: chatEnabled,
+      })
+      message.success(chatEnabled ? '已开启该店铺客服会话采集' : '已关闭该店铺客服会话采集')
+      await loadState(false)
+    } catch (err: any) {
+      message.error(err.message)
+    }
+  }
+
+  const handleToggleIndustryGlobal = async (checked: boolean) => {
+    try {
+      await apiRequest('PUT', '/api/settings', { industry_enabled: checked })
+      message.success(checked ? '已开启行业自动同步' : '已关闭行业自动同步')
       await loadState(false)
     } catch (err: any) {
       message.error(err.message)
@@ -583,9 +823,9 @@ export function CollectorApp() {
       title: '启用',
       dataIndex: 'enabled',
       key: 'enabled',
-      width: 78,
+      width: 72,
       render: (enabled: boolean, record) => (
-        <Tooltip title="开启后同步采集该店铺日报与关联客服聊天数据">
+        <Tooltip title="控制是否采集该店铺每日经营日报">
           <Switch
             size="small"
             checked={enabled}
@@ -595,30 +835,42 @@ export function CollectorApp() {
       ),
     },
     {
-      title: '客服聊天',
+      title: '客服会话',
       key: 'chat',
-      width: 155,
+      width: 180,
       render: (_, record) => {
         const st = state?.status.chat_statuses?.[record.shop_key]
         const chatHold = state?.status.auth_guard?.[`chat:${record.credential_ref}`]
-        if (!record.enabled) {
-          return <Text type="secondary" style={{ fontSize: 12 }}>随店铺停用</Text>
-        }
+        const chatOn = Boolean(record.enabled && record.chat_enabled)
         return (
-          <Space direction="vertical" size={2}>
-            {chatHold && chatHold.state !== 'ok' ? (
-              <Tag color="warning" style={{ margin: 0 }}>待验证</Tag>
-            ) : st ? (
-              <Tag
-                color={st.status === 'completed' ? 'success' : st.status === 'partial' ? 'processing' : st.status === 'empty_unverified' ? 'warning' : 'error'}
-                style={{ margin: 0 }}
-              >
-                {st.state}
-              </Tag>
-            ) : (
-              <Badge status="processing" text={<span style={{ fontSize: 12, color: '#475569' }}>随启用自动采</span>} />
-            )}
-            {st && (
+          <Space direction="vertical" size={3}>
+            <Space size={8} align="center">
+              <Tooltip title={record.enabled ? '独立控制是否采集该店铺客服会话（无权限账号可关闭）' : '请先启用店铺'}>
+                <Switch
+                  size="small"
+                  checked={chatOn}
+                  disabled={!record.enabled}
+                  onChange={(checked) => handleToggleChatEnabled(record.shop_key, checked)}
+                />
+              </Tooltip>
+              {!record.enabled ? (
+                <Text type="secondary" style={{ fontSize: 12 }}>随店铺停用</Text>
+              ) : !record.chat_enabled ? (
+                <Text type="secondary" style={{ fontSize: 12 }}>不采会话</Text>
+              ) : chatHold && chatHold.state !== 'ok' ? (
+                <Tag color="warning" style={{ margin: 0 }}>待验证</Tag>
+              ) : st ? (
+                <Tag
+                  color={st.status === 'completed' ? 'success' : st.status === 'partial' ? 'processing' : st.status === 'empty_unverified' ? 'warning' : 'error'}
+                  style={{ margin: 0 }}
+                >
+                  {st.state}
+                </Tag>
+              ) : (
+                <Text type="secondary" style={{ fontSize: 12 }}>待采集</Text>
+              )}
+            </Space>
+            {chatOn && st && (
               <Text type="secondary" style={{ fontSize: 11 }}>
                 {st.conversation_count}通 / {st.message_count}条
               </Text>
@@ -647,19 +899,22 @@ export function CollectorApp() {
                 解除聊采锁
               </Button>
             )}
-            <Button
-              size="small"
-              type="text"
-              loading={loadingAction === `chat-${record.shop_key}`}
-              onClick={() => handleRunChats(record.shop_key)}
-            >
-              采聊天
-            </Button>
+            <Tooltip title={!record.enabled || !record.chat_enabled ? '未开启客服会话采集' : '手动补采昨日客服聊天'}>
+              <Button
+                size="small"
+                type="text"
+                disabled={!record.enabled || !record.chat_enabled}
+                loading={loadingAction === `chat-${record.shop_key}`}
+                onClick={() => handleRunChats(record.shop_key)}
+              >
+                采聊天
+              </Button>
+            </Tooltip>
             <Button
               size="small"
               type="text"
               loading={loadingAction === `run-${record.shop_key}`}
-              onClick={() => handleRunOnce(record.shop_key)}
+              onClick={() => handleRunOnce(true, false, record.shop_key)}
             >
               补采
             </Button>
@@ -689,9 +944,13 @@ export function CollectorApp() {
 
   const enabledShopCount = state ? state.config.shops.filter((s) => s.enabled).length : 0
   const totalShopCount = state ? state.config.shops.length : 0
+  const enabledChannelCount = state
+    ? Object.values(state.config.industry.channels || {}).filter((c) => c.enabled).length
+    : 0
 
   const tabTitles: Record<typeof activeTab, string> = {
     shops: 'ShopPulse 本地采集器控制台',
+    industry: '行业通道绑定与图床同步',
     settings: '远端服务器与定时设置',
     logs: '本地采集运行日志',
   }
@@ -705,7 +964,7 @@ export function CollectorApp() {
           </div>
           <div style={{ minWidth: 0 }}>
             <div style={{ fontWeight: 650, fontSize: 14.5, color: '#18222d', lineHeight: 1.25 }}>
-              ShopPulse 采集器
+              ShopPulse 本地采集器
             </div>
             <div style={{ marginTop: 2 }}>
               <Badge
@@ -744,6 +1003,18 @@ export function CollectorApp() {
                   <span>店铺与浏览器</span>
                   <Tag bordered={false} style={{ marginInlineEnd: 0 }}>
                     {totalShopCount}
+                  </Tag>
+                </div>
+              ),
+            },
+            {
+              key: 'industry',
+              icon: <Globe size={16} />,
+              label: (
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span>行业通道</span>
+                  <Tag bordered={false} style={{ marginInlineEnd: 0 }}>
+                    {enabledChannelCount}
                   </Tag>
                 </div>
               ),
@@ -803,9 +1074,9 @@ export function CollectorApp() {
               <Title level={4} style={{ margin: 0, fontSize: 17, fontWeight: 650 }}>
                 {tabTitles[activeTab]}
               </Title>
-              {state?.status.running_task || state?.status.running_chat_task ? (
+              {state?.status.running_task || state?.status.running_chat_task || state?.status.running_mobile_task ? (
                 <Tag color="processing">
-                  执行中 · {state.status.running_task || state.status.running_chat_task}
+                  执行中 · {state.status.running_task || state.status.running_chat_task || state.status.running_mobile_task}
                 </Tag>
               ) : (
                 <Tag color={state?.status.paused ? 'warning' : 'success'}>
@@ -814,7 +1085,7 @@ export function CollectorApp() {
               )}
             </Space>
             <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>
-              <Space size={10}>
+              <Space size={10} wrap>
                 <span>目标服务器：{state?.config.server_url || '-'}</span>
                 <span>·</span>
                 <Badge
@@ -822,6 +1093,17 @@ export function CollectorApp() {
                   text={
                     <span style={{ fontSize: 12, color: '#64748b' }}>
                       {bitInfo.ok ? `BitBrowser 已连接（${bitInfo.profiles.length} 个窗口）` : '未检测到本地 BitBrowser'}
+                    </span>
+                  }
+                />
+                <span>·</span>
+                <Badge
+                  status={(mobileDevices.ready_count || 0) > 0 ? 'success' : 'default'}
+                  text={
+                    <span style={{ fontSize: 12, color: '#64748b' }}>
+                      {(mobileDevices.ready_count || 0) > 0
+                        ? `ADB 手机已连接（${mobileDevices.devices.find((d) => d.ready)?.model || mobileDevices.devices[0]?.serial}）`
+                        : '未连接 ADB 手机'}
                     </span>
                   }
                 />
@@ -844,17 +1126,22 @@ export function CollectorApp() {
             >
               测试连接
             </Button>
-            <Button loading={loadingAction === 'run-shops'} onClick={() => handleRunOnce()}>
-              采全店
-            </Button>
-            <Button type="primary" icon={<Plus size={15} />} onClick={() => openShopDrawer()}>
-              新增店铺
-            </Button>
+            {activeTab === 'shops' && (
+              <>
+                <Button loading={loadingAction === 'run-shops'} onClick={() => handleRunOnce(true, false)}>
+                  采全店
+                </Button>
+                <Button type="primary" icon={<Plus size={15} />} onClick={() => openShopDrawer()}>
+                  新增店铺
+                </Button>
+              </>
+            )}
           </Space>
         </Header>
 
         <Content className="collector-content">
-          {/* Status Overview Strip */}
+          {/* Status Overview Strip — shown only on the Shops workspace so other tabs stay focused */}
+          {activeTab === 'shops' && (
           <Row gutter={[14, 14]} style={{ marginBottom: 18 }}>
             <Col xs={24} sm={12} xl={6}>
               <Card size="small" variant="outlined" style={{ height: '100%' }} styles={{ body: { padding: '14px 18px' } }}>
@@ -941,6 +1228,7 @@ export function CollectorApp() {
               </Card>
             </Col>
           </Row>
+          )}
 
           {/* Tab 1: Shops */}
           {activeTab === 'shops' && (
@@ -985,7 +1273,526 @@ export function CollectorApp() {
             </Card>
           )}
 
-          {/* Tab 2: Settings */}
+          {/* Tab 2: Industry Channels — Clean 2-Mode Workspace (Mobile ADB vs PC BitBrowser) */}
+          {activeTab === 'industry' && (() => {
+            const readyPhone = mobileDevices.devices.find((x) => x.ready)
+            const mobileSummary = state?.status.mobile_status
+            const pcChannels = Object.entries(state?.config.industry.channels || {})
+            const pcEnabledCount = pcChannels.filter(([, ch]) => ch.enabled).length
+
+            const mobilePlatformList = [
+              { id: 'pdd', label: '拼多多', sub: '稳健档 · 5词/轮', badge: 'pdd' },
+              { id: 'douyin', label: '抖音商城', sub: '稳健档 · 5词/轮', badge: 'douyin' },
+              { id: 'taobao', label: '淘宝 / 天猫', sub: '稳健档 · 4词/轮', badge: 'taobao' },
+              { id: 'jd', label: '京东', sub: '低频防风控 · 3词/轮', badge: 'jd' },
+            ] as const
+
+            return (
+              <div>
+                {/* Top Mode Switcher Bar */}
+                <div className="industry-toolbar">
+                  <Segmented
+                    className="industry-mode-switch"
+                    value={industryMode}
+                    onChange={(v) => setIndustryMode(v as 'mobile' | 'pc')}
+                    options={[
+                      {
+                        value: 'mobile',
+                        label: (
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 13.5, fontWeight: 500 }}>
+                            <Smartphone size={14} />
+                            <span>手机真机采集</span>
+                            <Tag
+                              bordered={false}
+                              color={readyPhone ? 'success' : 'default'}
+                              style={{ marginInlineEnd: 0, fontSize: 11, lineHeight: '18px' }}
+                            >
+                              {mobileDraft.platforms.length} 平台
+                            </Tag>
+                          </span>
+                        ),
+                      },
+                      {
+                        value: 'pc',
+                        label: (
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 13.5, fontWeight: 500 }}>
+                            <Monitor size={14} />
+                            <span>PC 浏览器通道</span>
+                            <Tag
+                              bordered={false}
+                              color={state?.config.industry.enabled ? 'cyan' : 'default'}
+                              style={{ marginInlineEnd: 0, fontSize: 11, lineHeight: '18px' }}
+                            >
+                              {pcEnabledCount}/{pcChannels.length}
+                            </Tag>
+                          </span>
+                        ),
+                      },
+                    ]}
+                  />
+
+                  <Space size={10} wrap>
+                    {industryMode === 'mobile' ? (
+                      <>
+                        <Button icon={<RefreshCw size={14} />} onClick={loadMobileDevices}>
+                          检测手机
+                        </Button>
+                        <Button
+                          type="primary"
+                          icon={<Play size={14} />}
+                          disabled={!mobileDraft.platforms.length || Boolean(state?.status.running_mobile_task)}
+                          loading={loadingAction === 'run-mob-all'}
+                          onClick={() => handleRunMobile()}
+                        >
+                          立即真机采集（{mobileDraft.platforms.length} 平台）
+                        </Button>
+                      </>
+                    ) : (
+                      <Button
+                        type="primary"
+                        icon={<Play size={14} />}
+                        loading={loadingAction === 'run-ind'}
+                        onClick={() => handleRunOnce(false, true)}
+                      >
+                        立即跑 PC 行业
+                      </Button>
+                    )}
+                  </Space>
+                </div>
+
+                {/* Mode 1: Mobile Real-Device ADB Workspace */}
+                {industryMode === 'mobile' && (
+                  <div className="industry-surface">
+                    {/* Device & Schedule Header */}
+                    <div className="industry-section">
+                      <div className="industry-section-head">
+                        <div>
+                          <Space size={10} wrap align="center">
+                            <span className="industry-section-title" style={{ fontSize: 15 }}>
+                              ADB 真机四平台采集
+                            </span>
+                            {readyPhone ? (
+                              <Tag color="success" style={{ marginInlineEnd: 0 }}>
+                                {readyPhone.model || readyPhone.serial}
+                                {readyPhone.android_version ? ` · Android ${readyPhone.android_version}` : ''}
+                              </Tag>
+                            ) : (
+                              <Tag color="warning" style={{ marginInlineEnd: 0 }}>
+                                未检测到手机（请连接 USB 调试）
+                              </Tag>
+                            )}
+                            {state?.status.running_mobile_task && (
+                              <Tag color="processing" style={{ marginInlineEnd: 0 }}>
+                                {state.status.running_mobile_task}
+                              </Tag>
+                            )}
+                            {mobileSummary?.last_done_date && (
+                              <Text type="secondary" style={{ fontSize: 12 }}>
+                                最近完成：{mobileSummary.last_done_date}
+                                {mobileSummary.summary ? `（${mobileSummary.summary}）` : ''}
+                              </Text>
+                            )}
+                          </Space>
+                          <div className="industry-section-sub">
+                            双排序排名 + 竞品详情与纯中差评 + WebP 主图 · 已启用拟人弧线滑动与随机冷却
+                          </div>
+                        </div>
+
+                        <Space size={8}>
+                          <Text type="secondary" style={{ fontSize: 12.5 }}>
+                            每日 {String(mobileDraft.start_hour).padStart(2, '0')}:00 错峰定时
+                          </Text>
+                          <Switch
+                            checked={mobileDraft.enabled}
+                            onChange={(checked) => setMobileDraft((prev) => ({ ...prev, enabled: checked }))}
+                          />
+                        </Space>
+                      </div>
+                    </div>
+
+                    {/* 4-Platform Clean Flat Strip (zero nested cards) */}
+                    <div className="mobile-plat-strip">
+                      {mobilePlatformList.map((item) => {
+                        const pm = PLATFORM_META[item.badge]
+                        const checked = mobileDraft.platforms.includes(item.id)
+                        const ps = mobileSummary?.platforms?.[item.id]
+                        const dotStatus =
+                          ps?.state === '完成'
+                            ? 'success'
+                            : ps?.state === '采集中'
+                              ? 'processing'
+                              : ps?.state === '待人工验证'
+                                ? 'warning'
+                                : ps?.state === '异常'
+                                  ? 'error'
+                                  : 'default'
+                        return (
+                          <div
+                            key={item.id}
+                            className={`mobile-plat-cell${checked ? '' : ' is-muted'}`}
+                          >
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                              <Checkbox
+                                checked={checked}
+                                onChange={(e) => {
+                                  const on = e.target.checked
+                                  setMobileDraft((prev) => ({
+                                    ...prev,
+                                    platforms: on
+                                      ? Array.from(new Set([...prev.platforms, item.id]))
+                                      : prev.platforms.filter((x) => x !== item.id),
+                                  }))
+                                }}
+                              >
+                                <Space size={8}>
+                                  <span
+                                    className="collector-plat-avatar"
+                                    style={{
+                                      width: 24,
+                                      height: 24,
+                                      fontSize: 11.5,
+                                      background: pm.bg,
+                                      color: pm.color,
+                                      border: `1px solid ${pm.border}`,
+                                    }}
+                                  >
+                                    {pm.short}
+                                  </span>
+                                  <Text strong style={{ fontSize: 13.5 }}>
+                                    {item.label}
+                                  </Text>
+                                </Space>
+                              </Checkbox>
+                              <Button
+                                size="small"
+                                type="link"
+                                style={{ padding: '0 2px', height: 22 }}
+                                disabled={Boolean(state?.status.running_mobile_task)}
+                                loading={loadingAction === `run-mob-${item.id}`}
+                                onClick={() => handleRunMobile([item.id])}
+                              >
+                                单跑
+                              </Button>
+                            </div>
+
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                              <Badge
+                                status={dotStatus as any}
+                                text={
+                                  <span style={{ fontSize: 12, color: '#334155' }}>
+                                    {ps ? `${ps.state} ${ps.updated_at}` : '待运行'}
+                                  </span>
+                                }
+                              />
+                              <Text style={{ fontSize: 12, color: '#52606d' }}>
+                                {ps ? `搜 ${ps.searches} · 详 ${ps.details}` : item.sub}
+                              </Text>
+                            </div>
+
+                            {ps?.message && (
+                              <Tooltip title={ps.message}>
+                                <div
+                                  style={{
+                                    fontSize: 11.5,
+                                    color: '#64748b',
+                                    marginTop: 6,
+                                    whiteSpace: 'nowrap',
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                  }}
+                                >
+                                  {ps.message}
+                                </div>
+                              </Tooltip>
+                            )}
+                          </div>
+                        )
+                      })}
+                    </div>
+
+                    {/* Clean 2-Row Settings Grid */}
+                    <div className="industry-section">
+                      <Row gutter={[16, 16]}>
+                        <Col xs={24} lg={14}>
+                          <div className="industry-field-label">
+                            关键词范围（留空 = 自动跨品类轮巡服务端词库）
+                          </div>
+                          <Input
+                            value={mobileDraft.keywords_text}
+                            placeholder="留空按 7 大品类均衡轮巡；临时指定可逗号分隔"
+                            onChange={(e) => setMobileDraft((prev) => ({ ...prev, keywords_text: e.target.value }))}
+                          />
+                        </Col>
+                        <Col xs={12} lg={5}>
+                          <div className="industry-field-label">每日错峰起点</div>
+                          <InputNumber
+                            min={0}
+                            max={23}
+                            style={{ width: '100%' }}
+                            addonAfter=":00"
+                            value={mobileDraft.start_hour}
+                            onChange={(v) => setMobileDraft((prev) => ({ ...prev, start_hour: Number(v ?? 10) }))}
+                          />
+                        </Col>
+                        <Col xs={12} lg={5}>
+                          <div className="industry-field-label">商品主图</div>
+                          <div style={{ height: 32, display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <Switch
+                              size="small"
+                              checked={mobileDraft.capture_thumbs}
+                              onChange={(checked) => setMobileDraft((prev) => ({ ...prev, capture_thumbs: checked }))}
+                            />
+                            <Text style={{ fontSize: 12.5, color: '#475569' }}>WebP 裁剪上传</Text>
+                          </div>
+                        </Col>
+
+                        <Col xs={12} sm={6}>
+                          <div className="industry-field-label">每平台每日采词</div>
+                          <InputNumber
+                            min={1}
+                            max={50}
+                            style={{ width: '100%' }}
+                            addonAfter="词"
+                            value={mobileDraft.keyword_limit}
+                            onChange={(v) => setMobileDraft((prev) => ({ ...prev, keyword_limit: Number(v ?? 5) }))}
+                          />
+                        </Col>
+                        <Col xs={12} sm={6}>
+                          <div className="industry-field-label">每排序抓排名</div>
+                          <InputNumber
+                            min={5}
+                            max={60}
+                            style={{ width: '100%' }}
+                            addonAfter="名"
+                            value={mobileDraft.search_limit}
+                            onChange={(v) => setMobileDraft((prev) => ({ ...prev, search_limit: Number(v ?? 20) }))}
+                          />
+                        </Col>
+                        <Col xs={12} sm={6}>
+                          <div className="industry-field-label">详采关注竞品</div>
+                          <InputNumber
+                            min={0}
+                            max={10}
+                            style={{ width: '100%' }}
+                            addonAfter="款"
+                            value={mobileDraft.detail_limit}
+                            onChange={(v) => setMobileDraft((prev) => ({ ...prev, detail_limit: Number(v ?? 2) }))}
+                          />
+                        </Col>
+                        <Col xs={12} sm={6}>
+                          <div className="industry-field-label">单品中差评上限</div>
+                          <InputNumber
+                            min={0}
+                            max={40}
+                            style={{ width: '100%' }}
+                            addonAfter="条"
+                            value={mobileDraft.max_reviews}
+                            onChange={(v) => setMobileDraft((prev) => ({ ...prev, max_reviews: Number(v ?? 16) }))}
+                          />
+                        </Col>
+                      </Row>
+                    </div>
+
+                    {/* Clean Footer Action Bar */}
+                    <div className="industry-footer-bar">
+                      <Text type="secondary" style={{ fontSize: 12 }}>
+                        每日 08:00 店铺采集完成后错峰执行；遇验证码或登录墙立即停下待人工处理。
+                      </Text>
+                      <Button loading={loadingAction === 'save-mobile'} onClick={handleSaveMobileConfig}>
+                        保存手机配置
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Mode 2: PC BitBrowser Channels — Clean Collapsible Row List */}
+                {industryMode === 'pc' && (
+                  <div className="industry-surface">
+                    <div className="industry-section">
+                      <div className="industry-section-head">
+                        <div>
+                          <div className="industry-section-title" style={{ fontSize: 15 }}>
+                            PC 浏览器行业通道（BitBrowser）
+                          </div>
+                          <div className="industry-section-sub">
+                            自动同步服务器关键词与关注竞品；点击任意通道展开修改 Bit 窗口绑定或本机重登账密。
+                          </div>
+                        </div>
+                        <Space size={8}>
+                          <Text type="secondary" style={{ fontSize: 12.5 }}>
+                            启用 PC 行业自动同步
+                          </Text>
+                          <Switch
+                            checked={Boolean(state?.config.industry.enabled)}
+                            onChange={handleToggleIndustryGlobal}
+                          />
+                        </Space>
+                      </div>
+                    </div>
+
+                    {pcChannels.map(([name, ch]) => {
+                      const draft = channelDrafts[name] || {
+                        enabled: ch.enabled,
+                        bit_seq: ch.bit_seq,
+                        bit_name: ch.bit_name || '',
+                        account: '',
+                        password: '',
+                      }
+                      const cred = state?.secrets_masked.credentials?.[ch.credential_ref]
+                      const badgeKey = name === '淘天' ? 'taobao' : name === '京东' ? 'jd' : 'douyin'
+                      const pm = PLATFORM_META[badgeKey]
+                      const isOpen = expandedChannel === name
+
+                      return (
+                        <div className="pc-channel-row" key={name}>
+                          <div className="pc-channel-summary">
+                            <Switch
+                              size="small"
+                              checked={draft.enabled}
+                              onChange={(checked) => {
+                                setChannelDrafts((prev) => ({
+                                  ...prev,
+                                  [name]: { ...draft, enabled: checked },
+                                }))
+                                if (!isOpen) setExpandedChannel(name)
+                              }}
+                            />
+
+                            <Space size={10}>
+                              <div
+                                className="collector-plat-avatar"
+                                style={{
+                                  width: 28,
+                                  height: 28,
+                                  fontSize: 12,
+                                  background: pm.bg,
+                                  color: pm.color,
+                                  border: `1px solid ${pm.border}`,
+                                }}
+                              >
+                                {pm.short}
+                              </div>
+                              <Text strong style={{ fontSize: 14 }}>
+                                {name} 行业通道
+                              </Text>
+                            </Space>
+
+                            <Space size={8} style={{ minWidth: 0 }}>
+                              <Tag className="mono" style={{ marginInlineEnd: 0 }}>
+                                Bit #{draft.bit_seq}
+                              </Tag>
+                              <Text type="secondary" ellipsis style={{ fontSize: 13 }}>
+                                {draft.bit_name || '未填写环境名称'}
+                              </Text>
+                            </Space>
+
+                            <div>
+                              {cred?.has_password ? (
+                                <Tag color="success" style={{ marginInlineEnd: 0 }}>
+                                  已绑定 {cred.account_masked}
+                                </Tag>
+                              ) : (
+                                <Tag style={{ marginInlineEnd: 0 }}>未绑定重登账密</Tag>
+                              )}
+                            </div>
+
+                            <Button
+                              size="small"
+                              type={isOpen ? 'default' : 'text'}
+                              icon={isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                              onClick={() => setExpandedChannel(isOpen ? null : name)}
+                            >
+                              {isOpen ? '收起' : '配置'}
+                            </Button>
+                          </div>
+
+                          {isOpen && (
+                            <div className="pc-channel-editor">
+                              <Form layout="vertical" size="middle">
+                                <Row gutter={[14, 0]}>
+                                  <Col xs={24} sm={6} md={4}>
+                                    <Form.Item label="Bit 编号" style={{ marginBottom: 12 }}>
+                                      <InputNumber
+                                        min={1}
+                                        style={{ width: '100%' }}
+                                        value={draft.bit_seq}
+                                        onChange={(v) =>
+                                          setChannelDrafts((prev) => ({
+                                            ...prev,
+                                            [name]: { ...draft, bit_seq: Number(v || 1) },
+                                          }))
+                                        }
+                                      />
+                                    </Form.Item>
+                                  </Col>
+                                  <Col xs={24} sm={18} md={8}>
+                                    <Form.Item label="环境名称" style={{ marginBottom: 12 }}>
+                                      <Input
+                                        value={draft.bit_name}
+                                        onChange={(e) =>
+                                          setChannelDrafts((prev) => ({
+                                            ...prev,
+                                            [name]: { ...draft, bit_name: e.target.value },
+                                          }))
+                                        }
+                                      />
+                                    </Form.Item>
+                                  </Col>
+                                  <Col xs={24} sm={12} md={6}>
+                                    <Form.Item label="登录账号（留空不改）" style={{ marginBottom: 12 }}>
+                                      <Input
+                                        placeholder={cred?.account_masked || '自动重登用'}
+                                        value={draft.account}
+                                        onChange={(e) =>
+                                          setChannelDrafts((prev) => ({
+                                            ...prev,
+                                            [name]: { ...draft, account: e.target.value },
+                                          }))
+                                        }
+                                      />
+                                    </Form.Item>
+                                  </Col>
+                                  <Col xs={24} sm={12} md={6}>
+                                    <Form.Item label="登录密码（仅存本机）" style={{ marginBottom: 12 }}>
+                                      <Input.Password
+                                        placeholder="留空不修改"
+                                        value={draft.password}
+                                        onChange={(e) =>
+                                          setChannelDrafts((prev) => ({
+                                            ...prev,
+                                            [name]: { ...draft, password: e.target.value },
+                                          }))
+                                        }
+                                      />
+                                    </Form.Item>
+                                  </Col>
+                                </Row>
+                                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, paddingBottom: 12 }}>
+                                  <Button size="small" onClick={() => setExpandedChannel(null)}>
+                                    取消
+                                  </Button>
+                                  <Button
+                                    size="small"
+                                    type="primary"
+                                    loading={loadingAction === `ch-${name}`}
+                                    onClick={() => handleSaveChannel(name)}
+                                  >
+                                    保存 {name} 绑定
+                                  </Button>
+                                </div>
+                              </Form>
+                            </div>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+            )
+          })()}
+
+          {/* Tab 3: Settings */}
           {activeTab === 'settings' && (
             <Card variant="outlined" title="远端网页服务器与本地定时配置">
               <Form form={settingsForm} layout="vertical" style={{ maxWidth: 820 }}>
@@ -1249,7 +2056,7 @@ export function CollectorApp() {
             label="店铺名称（须与平台商家后台显示一致）"
             rules={[{ required: true, message: '请输入店铺名称' }]}
           >
-            <Input placeholder="例如：青石家居旗舰店" />
+            <Input placeholder="例如：示例品牌官方旗舰店" />
           </Form.Item>
 
           <Row gutter={12}>
@@ -1286,9 +2093,18 @@ export function CollectorApp() {
             </Col>
           </Row>
 
-          <Form.Item name="enabled" label="启用每日定时采集（含关联客服聊天）" valuePropName="checked">
-            <Switch checkedChildren="已启用" unCheckedChildren="已停用" />
-          </Form.Item>
+          <Row gutter={12}>
+            <Col span={12}>
+              <Form.Item name="enabled" label="启用每日店铺日报采集" valuePropName="checked">
+                <Switch checkedChildren="已启用" unCheckedChildren="已停用" />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="chat_enabled" label="采集客服会话（质检）" valuePropName="checked">
+                <Switch checkedChildren="采会话" unCheckedChildren="不采集" />
+              </Form.Item>
+            </Col>
+          </Row>
 
           <Divider orientation="left" plain>
             本地自动重登凭据（仅存本机 0600 文件）

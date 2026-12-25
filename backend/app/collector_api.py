@@ -6,6 +6,7 @@ import hmac
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
 
+import psycopg
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -13,6 +14,9 @@ from .auth_api import require_shop_read, require_shop_write
 from .chat_analyzer import ai_configured, analyze_conversation_ai, batch_clean_and_analyze
 from .chat_cleaner import clean_conversation
 from .chat_store import ChatSessionsUploadPayload
+from .industry_db import TZ, db as industry_db, one
+from .industry_sync import claim_tasks, fail_task, submit_task
+from .mobile_ingest import save_mobile_product_detail, save_mobile_search_pair
 from .shop_ingest import ShopDailyReportPayload, SkuCatalogItem
 
 collector_router = APIRouter(tags=["采集器同步"])
@@ -56,11 +60,236 @@ def collector_heartbeat(
 ):
     node_id = body.node_id or header_node
     req.app.state.store.upsert_collector_node(node_id, body.model_dump())
+    industry_enabled: bool | None = None
+    try:
+        with industry_db() as c:
+            row = one(c, "select enabled from collection_schedule")
+            industry_enabled = bool(row["enabled"]) if row else True
+    except psycopg.Error:
+        industry_enabled = None
     return {
         "ok": True,
         "node_id": node_id,
         "server_time": datetime.now(UTC).isoformat(timespec="seconds"),
+        "industry_enabled": industry_enabled,
     }
+
+
+class IndustryClaimRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    node_id: str = Field(min_length=1, max_length=80)
+    channels: list[str] = Field(default_factory=list, max_length=10)
+    manual: bool = False
+
+
+class IndustrySubmitRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    node_id: str = Field(min_length=1, max_length=80)
+    work_id: int = Field(ge=1)
+    run_id: int = Field(ge=1)
+    result: dict[str, Any]
+
+
+class IndustryFailRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    node_id: str = Field(min_length=1, max_length=80)
+    work_id: int = Field(ge=1)
+    run_id: int = Field(ge=1)
+    state: Literal["blocked", "failed", "gap"] = "failed"
+    message: str = Field(default="", max_length=400)
+
+
+@collector_router.post("/api/collector/industry/claim", summary="认领行业每日待采集任务")
+def collector_industry_claim(
+    body: IndustryClaimRequest,
+    _node: str = Depends(require_collector_token),
+):
+    try:
+        with industry_db() as c:
+            c.autocommit = True
+            if not one(c, "select pg_try_advisory_lock(56421994) as ok")["ok"]:
+                return {"enabled": True, "tasks": []}
+            try:
+                return claim_tasks(c, body.node_id, body.channels, manual=body.manual)
+            finally:
+                c.execute("select pg_advisory_unlock(56421994)")
+    except psycopg.OperationalError as exc:
+        raise HTTPException(503, "行业数据库未连接，请检查 INDUSTRY_DSN / PostgreSQL 服务") from exc
+
+
+@collector_router.post("/api/collector/industry/submit", summary="提交行业单条采集原始快照并入库")
+def collector_industry_submit(
+    body: IndustrySubmitRequest,
+    _node: str = Depends(require_collector_token),
+):
+    try:
+        with industry_db() as c:
+            return submit_task(c, body.work_id, body.run_id, body.result)
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except psycopg.OperationalError as exc:
+        raise HTTPException(503, "行业数据库未连接，请检查 INDUSTRY_DSN / PostgreSQL 服务") from exc
+
+
+@collector_router.post("/api/collector/industry/fail", summary="上报行业单条采集阻断或失败")
+def collector_industry_fail(
+    body: IndustryFailRequest,
+    _node: str = Depends(require_collector_token),
+):
+    try:
+        with industry_db() as c:
+            return fail_task(c, body.work_id, body.run_id, body.state, body.message)
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except psycopg.OperationalError as exc:
+        raise HTTPException(503, "行业数据库未连接，请检查 INDUSTRY_DSN / PostgreSQL 服务") from exc
+
+
+_MOBILE_PLATFORM_MAP = {
+    "pdd": ("拼多多", ("拼多多",)),
+    "douyin": ("抖音", ("抖音",)),
+    "taobao": ("淘天", ("天猫", "淘宝")),
+    "jd": ("京东", ("京东",)),
+}
+
+
+class MobileSubmitRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    node_id: str = Field(min_length=1, max_length=80)
+    kind: Literal["search", "detail"]
+    day: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    term: str = Field(default="", max_length=80)
+    result: dict[str, Any]
+
+
+@collector_router.get("/api/collector/mobile/plan", summary="获取四平台手机真机采集关键词与关注竞品清单")
+def collector_mobile_plan(
+    platforms: str = Query(default="pdd,douyin,taobao,jd", max_length=80),
+    keyword_limit: int = Query(default=5, ge=1, le=50),
+    detail_limit: int = Query(default=2, ge=0, le=20),
+    _node: str = Depends(require_collector_token),
+):
+    req_plats = [p.strip().lower() for p in platforms.split(",") if p.strip().lower() in _MOBILE_PLATFORM_MAP]
+    if not req_plats:
+        req_plats = list(_MOBILE_PLATFORM_MAP.keys())
+    today = datetime.now(TZ).date()
+    today_str = today.isoformat()
+    search_kinds = (
+        "淘宝搜索·综合",
+        "淘宝搜索·销量",
+        "京东搜索·综合",
+        "京东搜索·销量",
+        "拼多多搜索·综合",
+        "拼多多搜索·销量",
+        "抖音搜索·综合",
+        "抖音搜索·销量",
+    )
+    plan: dict[str, Any] = {}
+    try:
+        with industry_db() as c:
+            for p in req_plats:
+                kw_plat, prod_plats = _MOBILE_PLATFORM_MAP[p]
+                stats_row = one(
+                    c,
+                    """select count(*) as total_active,
+                              count(*) filter (
+                                where exists (
+                                  select 1 from observations o join snapshots s on s.id=o.snapshot
+                                  where o.keyword=k.id and o.kind=any(%s)
+                                    and s.observed_at::date=%s
+                                )
+                              ) as done_today
+                       from keywords k
+                       where k.platform=%s and k.status='active'""",
+                    (list(search_kinds), today, kw_plat),
+                )
+                kw_rows = c.execute(
+                    """with ranked as (
+                         select k.id,
+                                k.term,
+                                k.category,
+                                cat.name as category_name,
+                                k.tier,
+                                (select max(s.observed_at)
+                                 from observations o join snapshots s on s.id=o.snapshot
+                                 where o.keyword=k.id and o.kind=any(%s)) as last_at
+                         from keywords k
+                         join categories cat on cat.id=k.category
+                         where k.platform=%s and k.status='active'
+                           and not exists (
+                             select 1 from observations o join snapshots s on s.id=o.snapshot
+                             where o.keyword=k.id and o.kind=any(%s)
+                               and s.observed_at::date=%s
+                           )
+                       ),
+                       per_cat as (
+                         select *,
+                                row_number() over (
+                                  partition by category
+                                  order by (tier='L1') desc, last_at asc nulls first, id
+                                ) as cat_rn
+                         from ranked
+                       )
+                       select term, category, category_name
+                       from per_cat
+                       order by cat_rn asc, last_at asc nulls first, category asc, id asc
+                       limit %s""",
+                    (list(search_kinds), kw_plat, list(search_kinds), today, keyword_limit),
+                ).fetchall()
+                prod_rows = (
+                    c.execute(
+                        """select p.id, p.platform, p.goods_id, p.shop, p.title,
+                                  (select max(s.observed_at)
+                                   from observations o join snapshots s on s.id=o.snapshot
+                                   where o.product=p.id and o.kind='固定跟踪') as last_at
+                           from products p
+                           where p.platform=any(%s) and p.following and p.resolved_id is null
+                             and p.goods_id is not null
+                           order by last_at asc nulls first, p.id limit %s""",
+                        (list(prod_plats), detail_limit),
+                    ).fetchall()
+                    if detail_limit > 0
+                    else []
+                )
+                plan[p] = {
+                    "total_active_keywords": int(stats_row["total_active"] or 0),
+                    "done_today_keywords": int(stats_row["done_today"] or 0),
+                    "keywords": [r["term"] for r in kw_rows],
+                    "keyword_items": [
+                        {"term": r["term"], "category": r["category"], "category_name": r["category_name"]}
+                        for r in kw_rows
+                    ],
+                    "products": [
+                        {k: v for k, v in dict(r).items() if k != "last_at"} for r in prod_rows
+                    ],
+                }
+        return {"ok": True, "today": today_str, "plan": plan}
+    except psycopg.OperationalError as exc:
+        raise HTTPException(503, "行业数据库未连接，请检查 INDUSTRY_DSN / PostgreSQL 服务") from exc
+
+
+@collector_router.post("/api/collector/mobile/submit", summary="上传手机真机采集的搜索排名或商品详情快照")
+def collector_mobile_submit(
+    body: MobileSubmitRequest,
+    _node: str = Depends(require_collector_token),
+):
+    from datetime import date as date_cls
+
+    target_day = date_cls.fromisoformat(body.day)
+    try:
+        with industry_db() as c:
+            if body.kind == "search":
+                term = body.term or str(body.result.get("word") or "").strip()
+                msg = save_mobile_search_pair(c, body.result, target_day, term)
+                return {"ok": True, "state": "ok", "message": msg}
+            state, msg = save_mobile_product_detail(c, body.result, target_day)
+            return {"ok": True, "state": state, "message": msg}
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except psycopg.OperationalError as exc:
+        raise HTTPException(503, "行业数据库未连接，请检查 INDUSTRY_DSN / PostgreSQL 服务") from exc
 
 
 @collector_router.post("/api/collector/shop-reports", summary="上传单店每日标准化经营日报")

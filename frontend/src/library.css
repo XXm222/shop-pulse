@@ -1,0 +1,456 @@
+#app .workspace.library {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+  padding: 0.2em 0.45em;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  color: #192f3c;
+  font-variant-numeric: tabular-nums;
+}
+.library h1 {
+  margin: 0;
+  font-size: 1.42em;
+}
+.libHeader,
+.libNumbers,
+.libControls,
+.libInfo,
+.journalTools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  flex-wrap: wrap;
+}
+.libHeader h1 {
+  margin-right: 4px;
+}
+.library .push {
+  flex: 1;
+}
+.library .ant-btn,
+.library .ant-select,
+.libControls .ant-input-affix-wrapper {
+  font-size: max(0.92em, 13px);
+  height: 2.4em;
+}
+.libControls .ant-input-affix-wrapper {
+  max-width: 21em;
+}
+.libControls .ant-input {
+  font-size: inherit;
+}
+.libNumbers {
+  padding: 12px 0;
+  border: 1px solid #e1e8eb;
+  border-radius: 9px;
+  background: #fff;
+  flex-wrap: nowrap;
+}
+.libNumbers > div,
+#app .libNumbers > button.libStatBtn {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  padding: 2px 16px 2px 20px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  cursor: default;
+  min-width: 0;
+}
+#app .libNumbers > button.libStatBtn {
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+#app .libNumbers > button.libStatBtn:hover {
+  background: #f4faf9;
+}
+#app .libNumbers > button.libStatBtn.active {
+  background: #ecf7f6;
+}
+#app .libNumbers > button.libStatBtn:focus-visible {
+  outline: 2px solid #00777a;
+  outline-offset: -2px;
+}
+.libNumbers > * + * {
+  border-left: 1px solid #dde6e9 !important;
+}
+.libNumbers span,
+.libInfo,
+.libControls small,
+.journalTools span {
+  color: #526878;
+  font-size: max(0.9em, 12.5px);
+}
+.libNumbers small {
+  color: #5b7080;
+  font-size: max(0.84em, 12px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.libNumbers b {
+  font-weight: 600;
+  font-size: 1.48em;
+  line-height: 1.24;
+  color: #182b36;
+}
+.libNumbers > *:first-child b,
+.libNumbers > button.libStatBtn.active b {
+  color: #006f72;
+}
+.libNumbers > *.alert b {
+  color: #b84226;
+}
+.libBatchBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #ecf7f6;
+  border: 1px solid #b9dedd;
+  color: #14494b;
+  font-size: 13px;
+}
+.libBatchBar small {
+  color: #3f6b6e;
+  font-size: 12px;
+}
+.libBatchBar .ant-btn-link {
+  margin-left: auto;
+  color: #006c70;
+}
+.historyPlanGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.historyPlanCard {
+  background: #fff;
+  border: 1px solid #e1e8eb;
+  border-radius: 8px;
+  padding: 11px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.historyPlanCard .planHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+}
+.historyPlanCard .planHead small {
+  color: #5b6e7d;
+  font-weight: 400;
+  font-size: 12px;
+}
+.historyPlanCard .planMetrics {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: #516675;
+}
+.historyPlanCard .planMetrics b {
+  color: #182b36;
+  font-weight: 600;
+  margin-left: 3px;
+}
+.historyPlanCard .planGap {
+  font-style: normal;
+  color: #a83324;
+  background: #fdeceb;
+  padding: 1px 7px;
+  border-radius: 4px;
+  font-size: 12px;
+  margin-left: auto;
+}
+.libInfo {
+  padding: 8px 10px;
+  line-height: 1.52;
+  border-radius: 7px;
+}
+.libInfoWarn {
+  background: #fff8ed;
+  border: 1px solid #f0d7b1;
+  color: #6b4514;
+}
+.libInfoWarn svg {
+  color: #b86a12;
+  flex: none;
+}
+.libInfo a {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.library a,
+.library .libTable .ant-btn-link {
+  color: #006c70;
+  text-decoration: none;
+}
+.library .libInlineLink {
+  font-size: 13px;
+  padding: 0 4px;
+  white-space: nowrap;
+}
+.library a:hover,
+.library .libInlineLink:hover {
+  text-decoration: underline;
+}
+.libList {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+}
+.libPlatform {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.libPlatform .platform {
+  width: 16px;
+  height: 16px;
+}
+.libPlatform .platform + .platform {
+  margin-left: -7px;
+}
+.statusTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.65;
+  font-weight: 500;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.statusTag.ok {
+  background: #eaf7ee;
+  border-color: #bce4c8;
+  color: #196637;
+}
+.statusTag.warn {
+  background: #fff6e5;
+  border-color: #f0d29c;
+  color: #874f08;
+}
+.statusTag.err {
+  background: #fdeceb;
+  border-color: #f2c0ba;
+  color: #a62c1e;
+}
+.statusTag.muted {
+  background: #f1f4f7;
+  border-color: #dce3e8;
+  color: #4c5f6e;
+}
+#app .library .libTable {
+  border: 1px solid #e2e8ed;
+  border-radius: 8px;
+  background: #fff;
+}
+#app .library .libTable .ant-table-content {
+  overflow-x: auto !important;
+  scrollbar-width: thin;
+}
+.libTable .ant-pagination {
+  margin: 10px 14px !important;
+}
+.libTable .ant-table-cell {
+  font-size: 13px;
+  padding: 8px 10px !important;
+  vertical-align: middle;
+}
+.libTable .ant-table-cell .ant-btn {
+  padding: 0 5px;
+  height: 28px;
+  font-size: 13px;
+}
+.libTable .ant-table-thead th {
+  white-space: nowrap;
+  background: #f5f8f9 !important;
+  font-weight: 500 !important;
+  color: #405563 !important;
+}
+#app .library .libTable .ant-table-tbody > tr.ant-table-row-selected > td {
+  background: #edf7f7 !important;
+  color: #182b36 !important;
+}
+#app .library .libTable .ant-table-tbody > tr.ant-table-row-selected:hover > td {
+  background: #e1f2f2 !important;
+}
+#app .library .libTable .ant-table-tbody > tr.ant-table-row-selected a,
+#app .library .libTable .ant-table-tbody > tr.ant-table-row-selected .ant-btn-link {
+  color: #005c60 !important;
+}
+.prodThumb {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 6px;
+  border: 1px solid #e2e8ed;
+  background: #f6f8fa;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: #93a4b1;
+}
+.prodThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.prodThumb .platform {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 15px !important;
+  height: 15px !important;
+  background: #fff;
+  border-radius: 3px;
+  padding: 1px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+}
+#app .library .libName {
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.48;
+  border-radius: 5px;
+  padding: 2px 4px;
+  margin: -2px -4px;
+}
+#app .library .libName:hover {
+  background: #f4faf9;
+}
+#app .library .libName:focus-visible {
+  outline: 2px solid #00777a;
+  outline-offset: 1px;
+}
+.libNameBody {
+  min-width: 0;
+  flex: 1;
+  display: block;
+}
+#app .library .libName b {
+  display: block;
+  font-weight: 500;
+  color: #182b36;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.libName small,
+.libMeta,
+.histSmall {
+  display: block;
+  color: #5b6e7e;
+  font-size: 12px;
+}
+.libName small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.skuChip {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: #eef4f6;
+  color: #3e5b68;
+  font-size: 11.5px;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+.failedMediaList {
+  display: flex;
+  flex-direction: column;
+}
+.failedMediaRow {
+  padding: 12px 0;
+  border-bottom: 1px solid #e6edf1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.failedMediaHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.failedMediaHead .ant-btn-link {
+  padding: 0;
+  height: auto;
+  white-space: normal;
+  text-align: left;
+}
+.failedMediaRow small {
+  color: #5b6e7d;
+  font-size: 12px;
+}
+.failedMediaReason {
+  color: #a62c1e;
+  font-size: 12.5px;
+}
+.libJournal h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.libJournal {
+  display: flex;
+  gap: 14px;
+  flex-direction: column;
+}
+.libJournal a {
+  color: #006c70;
+}
+.journalTools {
+  margin-bottom: 12px;
+}
+.journalTools span {
+  margin-left: auto;
+}
+.evidenceText {
+  white-space: pre-wrap;
+  word-break: break-all;
+  line-height: 1.7;
+  background: #f4f7f9;
+  border-radius: 5px;
+  padding: 14px;
+}
+@media (max-width: 1120px) {
+  .libNumbers {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+  .libNumbers > * {
+    flex: 1 1 30% !important;
+  }
+  .historyPlanGrid {
+    grid-template-columns: 1fr;
+  }
+}

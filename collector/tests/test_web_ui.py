@@ -87,10 +87,13 @@ def test_collector_console_crud_and_secret_masking(tmp_path: Path):
         cred_info = state["secrets_masked"]["credentials"][shop_entry["credential_ref"]]
         assert cred_info["has_password"] is True
 
-        # 5. Inline enable/disable toggle (syncs chat_enabled automatically) + CSRF origin guard
+        # 5. Inline enable/disable toggle + independent chat_enabled toggle + CSRF origin guard
         code, res = _req(base, "PATCH", "/api/shops/tmall:shop42/enabled", {"enabled": False})
         assert code == 200
         assert res["enabled"] is False
+        code, res = _req(base, "PATCH", "/api/shops/tmall:shop42/chat-enabled", {"chat_enabled": False})
+        assert code == 200
+        assert res["chat_enabled"] is False
         _, state_disabled = _req(base, "GET", "/api/state")
         s_disabled = next(s for s in state_disabled["config"]["shops"] if s["shop_key"] == "tmall:shop42")
         assert s_disabled["enabled"] is False
@@ -201,11 +204,14 @@ def test_clean_checkout_defaults_and_enabled_linkage(tmp_path: Path):
         shops = state["config"]["shops"]
         assert len(shops) == 3
         assert all(s["enabled"] is False for s in shops)
-        assert "industry" not in state["config"]
+        assert "industry" in state["config"]
+        assert "mobile_industry" in state["config"]
 
         first_key = shops[0]["shop_key"]
         code, res = _req(base, "PATCH", f"/api/shops/{first_key}/enabled", {"enabled": True})
         assert code == 200 and res["enabled"] is True
+        code, res = _req(base, "PATCH", f"/api/shops/{first_key}/chat-enabled", {"chat_enabled": True})
+        assert code == 200 and res["chat_enabled"] is True
         _, updated = _req(base, "GET", "/api/state")
         shop_after = next(s for s in updated["config"]["shops"] if s["shop_key"] == first_key)
         assert shop_after["enabled"] is True

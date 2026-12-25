@@ -10,7 +10,7 @@ import {
 } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
-export type AppScope = 'shop_monitor'
+export type AppScope = 'shop_monitor' | 'industry_monitor'
 export type RoleName = 'admin' | 'operator' | 'viewer'
 
 export interface AuthConfigState {
@@ -47,6 +47,7 @@ export function clearActiveCsrf(scope?: AppScope) {
   else {
     delete activeCsrfByScope.default
     delete activeCsrfByScope.shop_monitor
+    delete activeCsrfByScope.industry_monitor
   }
 }
 
@@ -70,6 +71,7 @@ export function readCsrfToken(app?: AppScope): string {
 export function scopeForPath(pathname: string): AppScope | undefined {
   const clean = pathname.replace(/\/$/, '') || '/'
   if (clean === '/api-docs' || clean === '/login') return undefined
+  if (clean === '/industry') return 'industry_monitor'
   return 'shop_monitor'
 }
 

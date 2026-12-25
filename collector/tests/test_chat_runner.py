@@ -204,8 +204,9 @@ def test_run_chats_once_follows_shop_enabled_flag(tmp_path: Path):
         cfg_path,
         CollectorConfig(
             shops=[
-                _make_shop(shop_key="pdd:on", platform="pdd", bit_seq=1, enabled=True, chat_enabled=False),
-                _make_shop(shop_key="pdd:off", platform="pdd", bit_seq=2, enabled=False, chat_enabled=True),
+                _make_shop(shop_key="pdd:on_chat_on", platform="pdd", bit_seq=1, enabled=True, chat_enabled=True),
+                _make_shop(shop_key="pdd:on_chat_off", platform="pdd", bit_seq=2, enabled=True, chat_enabled=False),
+                _make_shop(shop_key="pdd:off_chat_on", platform="pdd", bit_seq=3, enabled=False, chat_enabled=True),
             ]
         ),
     )
@@ -223,4 +224,4 @@ def test_run_chats_once_follows_shop_enabled_flag(tmp_path: Path):
     with patch("collector.chats.runner.ChatRunner.run_shop_chat", new=fake_run_shop_chat):
         res = engine.run_chats_once(day="2026-12-22", manual=True)
     assert res["ok"] is True
-    assert called == ["pdd:on"]
+    assert called == ["pdd:on_chat_on"]

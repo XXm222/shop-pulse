@@ -1,0 +1,89 @@
+#app .positionPage .ant-table-tbody tr {
+  cursor: pointer;
+}
+#app .positionPage .ant-table-tbody tr:focus-visible {
+  outline: 2px solid #00777a;
+  outline-offset: -2px;
+  background: #edf7f7;
+}
+.positionPage .posProduct {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+}
+.positionPage .posMeta {
+  min-width: 0;
+  flex: 1;
+}
+.posProduct b,
+.posProduct small {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.posProduct b {
+  font-weight: 500;
+  color: #182b36;
+}
+.posProduct small {
+  color: #5a6d7d;
+  margin-top: 3px;
+  font-size: 12px;
+}
+.positionNumber {
+  display: inline-flex;
+  gap: 6px;
+  align-items: baseline;
+  white-space: nowrap;
+}
+.positionNumber b {
+  font-weight: 600;
+  color: #006e70;
+}
+.positionNumber em {
+  color: #5c6d7d;
+  font-style: normal;
+  font-size: 12px;
+}
+.positionNumber .up {
+  color: #077a56;
+}
+.positionNumber .down {
+  color: #bd442a;
+}
+.sourceBreak {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.sourceBreak > div {
+  flex: 1;
+  background: #f5f8fa;
+  border: 1px solid #e4ecef;
+  padding: 14px 18px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sourceBreak .breakLabel {
+  font-size: 12px;
+  color: #586c7c;
+  font-weight: 500;
+}
+.sourceBreak .breakRank {
+  font-size: 18px;
+  line-height: 1.3;
+}
+.sourceBreak p {
+  margin: 4px 0 0;
+  color: #273b48;
+  font-size: 13px;
+}
+.sourceBreak small {
+  color: #536c7e;
+  font-size: 12px;
+}

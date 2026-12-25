@@ -17,7 +17,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-ALL_APPS = ("shop_monitor",)
+ALL_APPS = ("shop_monitor", "industry_monitor")
 VALID_ROLES = ("admin", "operator", "viewer")
 SCRYPT_N = 2**14
 SCRYPT_R = 8

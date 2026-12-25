@@ -1,0 +1,707 @@
+#app .intelBoard :where(button:not(.ant-btn)) {
+  font: inherit;
+  border: 0;
+  background: none;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+#app .intelBoard :where(button:not(.ant-btn)) {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 0.45em;
+  min-width: 0;
+}
+#app .intelBoard :where(button:not(.ant-btn)):hover {
+  color: var(--teal);
+  background: #f0f8f7;
+}
+#app .intelBoard h1,
+#app .intelBoard h2,
+#app .intelBoard p {
+  margin: 0;
+}
+#app .intelBoard b,
+#app .intelBoard strong,
+#app .intelBoard h2 {
+  font-weight: 620;
+}
+#app .intelBoard small {
+  font-size: 0.89em;
+  color: var(--muted);
+}
+#app .intelBoard i {
+  flex: 1;
+}
+#app .intelBoard {
+  display: grid;
+  grid-template-rows: 2.55em 5.95em minmax(0, 1fr) minmax(0, 1.19fr) minmax(0, 0.92fr);
+  gap: var(--gap);
+  min-height: 0;
+}
+#app .intelBoard .viToolbar,
+#app .intelBoard .hd,
+#app .intelBoard .viLegend,
+#app .intelBoard footer {
+  display: flex;
+  gap: 0.76em;
+  align-items: center;
+}
+#app .intelBoard h1 {
+  font-size: 1.57em;
+  letter-spacing: -0.03em;
+}
+#app .intelBoard .viToolbar > span {
+  font-size: 0.88em;
+  color: #607182;
+  background: #f4f7f9;
+  padding: 0.33em 0.72em;
+  border-radius: 4px;
+}
+#app .intelBoard section {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 1.08em;
+  overflow: hidden;
+}
+#app .intelBoard .viMetrics {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 0.6em 0;
+}
+#app .intelBoard .viMetrics :where(button:not(.ant-btn)) {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 0;
+  justify-content: space-between;
+  padding: 0 1.2em;
+  position: relative;
+  line-height: 1.2;
+}
+#app .intelBoard .viMetrics :where(button:not(.ant-btn)) + button {
+  border-left: 1px solid var(--line);
+}
+#app .intelBoard .kt {
+  color: #425767;
+  display: flex;
+  align-items: center;
+  gap: 0.16em;
+  font-weight: 570;
+}
+#app .intelBoard .viMetrics b {
+  font-size: 1.95em;
+  letter-spacing: -0.03em;
+}
+#app .intelBoard .viMetrics b em {
+  font-size: 0.5em;
+  letter-spacing: 0;
+  font-weight: 540;
+  font-style: normal;
+}
+#app .intelBoard .viSpark {
+  width: 30%;
+  position: absolute;
+  right: 6.3%;
+  top: 23%;
+}
+#app .intelBoard .upper,
+#app .intelBoard .middle,
+#app .intelBoard .lower {
+  display: grid;
+  gap: var(--gap);
+  min-height: 0;
+}
+#app .intelBoard .upper {
+  grid-template-columns: 1.09fr 1.58fr 1.15fr;
+}
+#app .intelBoard .middle {
+  grid-template-columns: 1.54fr 1fr;
+}
+#app .intelBoard .lower {
+  grid-template-columns: 1fr 1.38fr 1.14fr;
+}
+#app .intelBoard .hd {
+  height: 3.15em;
+  flex: none;
+}
+#app .intelBoard .hd h2 {
+  font-size: 1.17em;
+  letter-spacing: -0.02em;
+}
+#app .intelBoard .more {
+  gap: 0.02em;
+  color: var(--teal);
+  font-weight: 570;
+  font-size: 0.91em;
+}
+#app .intelBoard .viFocus {
+  background: linear-gradient(115deg, #f1faf8, #f9fcfb);
+  border-color: #cfe4e1;
+}
+#app .intelBoard .viFocus h2 {
+  color: #006d68;
+}
+#app .intelBoard .ins {
+  flex: 1;
+  gap: 0.82em;
+  min-height: 0;
+}
+#app .intelBoard .ins + .ins {
+  border-top: 1px solid #dcece9;
+}
+#app .intelBoard .signal {
+  width: 2.25em;
+  height: 2.25em;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #008077;
+  background: #dff1ed;
+}
+#app .intelBoard .signal.s1 {
+  color: #3f76bb;
+  background: #e3effb;
+}
+#app .intelBoard .signal.s2 {
+  color: #ba742e;
+  background: #fff0dd;
+}
+#app .intelBoard .ins p {
+  margin: 0.16em 0;
+  font-size: 0.95em;
+  color: #39556a;
+}
+#app .intelBoard .ins p b {
+  color: #007973;
+}
+#app .intelBoard .ins > svg,
+#app .intelBoard .orig :where(button:not(.ant-btn)) > svg {
+  color: #889aaa;
+  flex: none;
+}
+#app .intelBoard .viLegend {
+  color: #566a7b;
+  font-size: 0.88em;
+  gap: 1.2em;
+}
+#app .intelBoard .viLegend span {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+}
+#app .intelBoard u {
+  display: inline-block;
+  width: 0.78em;
+  height: 0.78em;
+  border-radius: 2px;
+  flex: none;
+}
+#app .intelBoard .plot {
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+}
+#app .intelBoard .trend > .plot {
+  flex: 1;
+}
+#app .intelBoard .ringBody {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 0.94fr 1.05fr;
+  gap: 1em;
+}
+#app .intelBoard .ring {
+  position: relative;
+  min-height: 0;
+}
+#app .intelBoard .ring .plot {
+  position: absolute;
+  inset: 0;
+}
+#app .intelBoard .ring > div:last-child {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+#app .intelBoard .ring b {
+  font-size: 1.62em;
+}
+#app .intelBoard .siteList {
+  display: flex;
+  flex-direction: column;
+  padding: 0.36em 0 0.58em;
+  min-height: 0;
+}
+#app .intelBoard .siteList :where(button:not(.ant-btn)) {
+  flex: 1;
+  min-height: 0;
+  font-size: 0.94em;
+}
+#app .intelBoard .siteList small {
+  width: 3.7em;
+  text-align: right;
+  font-size: 0.95em;
+}
+#app .intelBoard footer {
+  height: 2.33em;
+  flex: none;
+  border-top: 1px solid var(--soft);
+  font-size: 0.86em;
+  color: var(--muted);
+  gap: 0.46em;
+}
+#app .intelBoard .matrix {
+  display: grid;
+  grid-template-columns: 1.42fr 0.72fr repeat(8, 1fr);
+  flex: 1;
+  gap: 0.27em;
+  min-height: 0;
+  padding-bottom: 0.42em;
+}
+#app .intelBoard .matrix > span,
+#app .intelBoard .matrix > :where(button:not(.ant-btn)) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.93em;
+  border-radius: 3px;
+  font-weight: 550;
+  min-height: 0;
+}
+#app .intelBoard .matrix > span {
+  color: #536b7d;
+  font-size: 0.91em;
+}
+#app .intelBoard .matrix .count {
+  font-weight: 480;
+}
+#app .intelBoard .matrix > :nth-child(10n + 1) {
+  justify-content: start;
+}
+#app .intelBoard .viTile:hover {
+  outline: 2px solid #064f51;
+}
+#app .intelBoard footer s {
+  height: 0.68em;
+  width: 6.5em;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #e5f4f2, #00877d);
+}
+#app .intelBoard .glist {
+  flex: 1;
+  display: grid;
+  grid-template-rows: repeat(9, 1fr);
+  min-height: 0;
+  padding-bottom: 0.25em;
+}
+#app .intelBoard .gline {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 2.15fr 0.85fr;
+  align-items: center;
+  text-align: right;
+  font-size: 0.93em;
+  gap: 0.2em;
+  min-height: 0;
+}
+#app .intelBoard .gline > :first-child {
+  text-align: left;
+}
+#app .intelBoard .gline > :nth-child(4) {
+  text-align: center;
+}
+#app .intelBoard .ghd {
+  color: #546a7c;
+  font-size: 0.9em;
+  font-weight: 550;
+}
+#app .intelBoard .rail {
+  margin: 0 1.15em;
+  position: relative;
+  height: 100%;
+  background: linear-gradient(90deg, transparent 49.6%, #c9d6df 49.6% 50.4%, transparent 50.4%);
+}
+#app .intelBoard .rail u {
+  position: absolute;
+  top: calc(50% - 0.36em);
+  height: 0.72em;
+  border-radius: 2px;
+}
+#app .intelBoard .pain,
+#app .intelBoard .orig {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding-bottom: 0.35em;
+}
+#app .intelBoard .pain :where(button:not(.ant-btn)),
+#app .intelBoard .orig :where(button:not(.ant-btn)) {
+  flex: 1;
+  min-height: 0;
+  font-size: 0.95em;
+}
+#app .intelBoard .pain :where(button:not(.ant-btn)) {
+  display: grid;
+  grid-template-columns: 1.1fr 1.6fr 0.58fr 1fr;
+  gap: 0.55em;
+}
+#app .intelBoard .pain :where(button:not(.ant-btn)) div {
+  background: #f4efeb;
+  display: flex;
+  border-radius: 3px;
+}
+#app .intelBoard .pain u {
+  background: #db8356;
+  height: 0.61em;
+}
+#app .intelBoard .pain :where(button:not(.ant-btn)) b,
+#app .intelBoard .pain small {
+  text-align: right;
+}
+#app .intelBoard .orig :where(button:not(.ant-btn)) {
+  gap: 0.8em;
+}
+#app .intelBoard .orig :where(button:not(.ant-btn)) + button {
+  border-top: 1px solid var(--soft);
+}
+#app .intelBoard .orig :where(button:not(.ant-btn)) div {
+  min-width: 0;
+  flex: 1;
+}
+#app .intelBoard .orig :where(button:not(.ant-btn)) strong {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 510;
+}
+#app .intelBoard .orig :where(button:not(.ant-btn)) small {
+  display: block;
+  margin-top: 0.18em;
+  font-size: 0.89em;
+}
+#app .intelBoard .tag {
+  color: #007971;
+  background: #e8f5f3;
+  border-radius: 4px;
+  padding: 0.16em 0.47em;
+  font-size: 0.91em;
+  flex: none;
+}
+#app .intelBoard .tag.warm {
+  color: #ac581f;
+  background: #fff0e4;
+}
+#app .intelBoard .news time {
+  color: #5d7180;
+  font-size: 0.94em;
+}
+@media (max-height: 870px) {
+  #app .intelBoard {
+    grid-template-rows: 2.5em 5.4em minmax(0, 1.05fr) minmax(0, 1.23fr) minmax(0, 0.99fr);
+  }
+  #app .intelBoard .hd {
+    height: 2.63em;
+  }
+  #app .intelBoard footer {
+    height: 1.95em;
+  }
+  #app .intelBoard .ins p {
+    margin: 0.03em 0;
+  }
+  #app .intelBoard .ins {
+    line-height: 1.21;
+  }
+  #app .intelBoard .orig :where(button:not(.ant-btn)) small {
+    margin-top: 0;
+  }
+  #app .intelBoard .orig :where(button:not(.ant-btn)) {
+    line-height: 1.2;
+  }
+  #app .intelBoard .matrix {
+    gap: 0.17em;
+  }
+  #app .intelBoard .siteList {
+    padding: 0 0 0.25em;
+  }
+  #app .intelBoard .signal {
+    width: 1.9em;
+    height: 1.9em;
+  }
+  #app .intelBoard .orig :where(button:not(.ant-btn)) {
+    font-size: 0.92em;
+  }
+}
+#app .intelBoard .viMetrics :where(button:not(.ant-btn)) {
+  align-items: flex-start;
+  line-height: 1.13;
+}
+#app .intelBoard .siteList :where(button:not(.ant-btn)) span {
+  max-width: 6.7em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#app .intelBoard .ins p {
+  margin: 0.105em 0;
+}
+#app .intelBoard .orig :where(button:not(.ant-btn)) strong {
+  font-weight: 490;
+}
+@media (max-height: 870px) {
+  #app .intelBoard .viMetrics {
+    padding: 0.37em 0;
+  }
+  #app .intelBoard .viMetrics b {
+    font-size: 1.78em;
+  }
+  #app .intelBoard .viMetrics :where(button:not(.ant-btn)) {
+    line-height: 1.12;
+  }
+  #app .intelBoard .ins p {
+    margin: 0.08em 0;
+  }
+}
+#app .intelBoard {
+  --soft: #ecf0f3;
+  --line: #dde5eb;
+  --muted: #5e7285;
+  --teal: #007b75;
+  line-height: 1.35;
+  color: #192f3e;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  grid-template-columns: minmax(0, 1fr);
+}
+#app .intelBoard .viToolbar {
+  gap: 0.65em;
+  white-space: nowrap;
+}
+#app .intelBoard .viToolbar .ant-btn,
+#app .intelBoard .viToolbar .ant-select {
+  height: 2.33em;
+  font-size: 0.96em;
+}
+#app .intelBoard .viToolbar .ant-btn {
+  padding: 0 0.85em;
+}
+#app .intelBoard .viToolbar .ant-btn-icon-only {
+  padding: 0;
+  width: 2.32em;
+}
+#app .intelBoard .viLine {
+  width: 10.4em;
+}
+#app .intelBoard .ant-segmented {
+  font-size: 0.92em;
+  white-space: nowrap;
+}
+#app .intelBoard .viToolbar .ant-segmented {
+  font-size: 0.98em;
+}
+#app .intelBoard .ant-segmented-item-label {
+  line-height: 1.9em;
+  min-height: 0;
+  padding: 0 0.6em;
+}
+#app .intelBoard .ant-segmented-item-selected {
+  color: var(--teal);
+  font-weight: 600;
+}
+#app .intelBoard .viReset {
+  max-width: 10em;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--teal);
+}
+#app .intelBoard .viToolbar h1,
+#app .intelBoard .hd h2 {
+  white-space: nowrap;
+}
+#app .intelBoard .viBlank,
+#app .intelBoard .viEmpty {
+  display: grid;
+  place-items: center;
+  flex: 1;
+}
+#app .intelBoard .viEmpty {
+  grid-row: 3/-1;
+}
+#app .intelBoard .matrix {
+  grid-auto-rows: minmax(1.7em, auto);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+#app .intelBoard .matrix > button {
+  line-height: 1.15;
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+}
+#app .intelBoard .orig button small,
+#app .intelBoard .siteList button span,
+#app .intelBoard .ins small,
+#app .intelBoard .pain span,
+#app .intelBoard .tag {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#app .intelBoard .tag {
+  max-width: 8em;
+}
+#app .intelBoard .ins div {
+  min-width: 0;
+}
+#app .intelBoard .ins {
+  line-height: 1.3;
+}
+#app .intelBoard .orig button {
+  line-height: 1.3;
+}
+#app .intelBoard .siteList button b {
+  flex: none;
+}
+#app .intelBoard .siteList small {
+  flex: none;
+}
+#app .intelBoard .viLegend {
+  white-space: nowrap;
+}
+#app .intelBoard footer {
+  padding: 0;
+  color: var(--muted);
+}
+.viFilters {
+  display: grid;
+  width: 220px;
+  gap: 8px;
+}
+.viFilters .ant-btn {
+  margin-top: 8px;
+}
+.viNotes {
+  line-height: 1.8;
+}
+.viEvidence {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+}
+.viSelector,
+.viTags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.viMatches {
+  flex: 1;
+  overflow: auto;
+  line-height: 1.7;
+  color: #233649;
+}
+.viMatches article {
+  padding: 0.96em 0.4em;
+  border-top: 1px solid #e3eaee;
+  overflow-wrap: anywhere;
+}
+.viMatches article div:first-child {
+  color: #007b75;
+}
+.viMatches p,
+.viMatches h4 {
+  margin: 0.5em 0;
+  white-space: pre-wrap;
+}
+.viTags span {
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #edf6f6;
+  color: #086a67;
+}
+.viTags a {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+.viMatches button {
+  display: grid;
+  cursor: pointer;
+  align-items: center;
+  width: 100%;
+  padding: 12px;
+  gap: 14px;
+  grid-template-columns: 1.5fr 1fr 6em 1em;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid #e8eef2;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+.viMatches button:hover {
+  background: #eff9f9;
+}
+.viMatches span {
+  overflow-wrap: anywhere;
+}
+.viMatches button div,
+.viMatches i {
+  height: 7px;
+  display: block;
+  background: #edf3f5;
+  border-radius: 4px;
+}
+.viMatches button i {
+  background: #02877c;
+}
+.viMatches button b {
+  text-align: right;
+}
+@media (max-width: 1460px) {
+  #app .intelBoard .viToolbar {
+    gap: 0.48em;
+  }
+  #app .intelBoard .viLine {
+    width: 9.6em;
+  }
+  #app .intelBoard .viToolbar .ant-btn:not(.ant-btn-icon-only) {
+    padding: 0 0.6em;
+  }
+}
+@media (max-height: 820px) {
+  #app .intelBoard .orig button,
+  #app .intelBoard .ins {
+    line-height: 1.15;
+  }
+  #app .intelBoard .hd {
+    height: 2.5em;
+  }
+  #app .intelBoard .matrix {
+    gap: 0.15em;
+  }
+  #app .intelBoard .ins p {
+    margin: 0;
+  }
+}
+
+#app:has(.intelBoard) #businessNav :is(.navLine, .monitorToggle) {
+ height:min(3.12em,calc((var(--vh) - 9.65em) / 19));
+}
+#app .intelBoard .matrix > :nth-child(10n+1){justify-content:start}
+#app .intelBoard .viLegend u{flex:none}
+#app .intelBoard .viToolbar .viReset {max-width:9em;display:block;text-overflow:ellipsis}

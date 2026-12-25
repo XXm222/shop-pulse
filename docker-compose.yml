@@ -20,5 +20,7 @@ services:
       CHAT_AI_API_URL: "${CHAT_AI_API_URL:-}"
       CHAT_AI_API_KEY: "${CHAT_AI_API_KEY:-}"
       CHAT_AI_MODEL: "${CHAT_AI_MODEL:-gpt-4o-mini}"
+      INDUSTRY_DSN: "${INDUSTRY_DSN:-}"
+      OWN_SHOP_PATTERN: "${OWN_SHOP_PATTERN:-}"
     volumes:
       - ./runtime:/app/backend/runtime

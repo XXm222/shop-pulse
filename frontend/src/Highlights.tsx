@@ -18,12 +18,17 @@ import {
 } from './model'
 import type { View, Shop, Report } from './model'
 
+const yesterday = new Date(Date.now() - 86400000).toLocaleDateString('sv-SE', {
+  timeZone: 'Asia/Shanghai',
+})
+
 export function Metrics() {
   const { r, show } = useDash(),
     m = r.summary,
-    n = r.shops.length
+    n = r.shops.length,
+    dayLabel = r.day === yesterday ? '昨日' : '当日'
   const rows: [string, string, string, View, boolean?][] = [
-    ['昨日 GMV', cash(m.sales), m.active + ' / ' + n + ' 家有数据', { type: 'profit' }],
+    [dayLabel + ' GMV', cash(m.sales), m.active + ' / ' + n + ' 家有数据', { type: 'profit' }],
     [
       '成交订单',
       fmt(m.orders, 0) + ' 单',
@@ -58,7 +63,7 @@ export function Metrics() {
       { type: 'reviews' },
       !!m.bad,
     ],
-    ['昨日异常店铺', m.affected + ' 家', m.open + ' 项未关闭', { type: 'queue' }, !!m.affected],
+    [dayLabel + '异常店铺', m.affected + ' 家', m.open + ' 项未关闭', { type: 'queue' }, !!m.affected],
   ]
   return (
     <div className="metrics monitorbar">

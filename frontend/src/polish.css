@@ -258,3 +258,66 @@ body {
   color: #6b7684;
   background: #f1f4f6;
 }
+#app header .headerDatePicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+#app header .headerDateStep {
+  width: 26px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid #dde3e8;
+  background: #fff;
+  color: #344452;
+  padding: 0;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+#app header .headerDateStep:hover:not(:disabled) {
+  border-color: #00777a;
+  color: #00777a;
+  background: #f2f9f9;
+}
+#app header .headerDateStep:disabled {
+  opacity: 0.42;
+  border-color: #e6eaee;
+  background: #fafbfc;
+  color: #9aa5b1;
+  cursor: not-allowed;
+}
+#app header .headerDateStep svg {
+  width: 14px;
+  height: 14px;
+}
+#app header .headerDateSelect {
+  min-width: 168px;
+  height: 28px;
+  font-size: 13px;
+}
+#app header .headerDateSelect .ant-select-prefix {
+  display: inline-flex;
+  align-items: center;
+  color: #00777a;
+  margin-inline-end: 5px;
+}
+#app header .headerDateSelect .ant-select-prefix svg {
+  width: 14px;
+  height: 14px;
+}
+#app header .headerDateSelect .ant-select-arrow svg {
+  width: 12px;
+  height: 12px;
+}
+.headerDateOpt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.headerDateOpt small {
+  color: #6b7684;
+  font-size: 12px;
+}

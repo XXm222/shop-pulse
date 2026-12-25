@@ -13,11 +13,14 @@ from typing import Any
 from urllib.parse import unquote, urlsplit
 
 from .config import (
+    IndustryChannelConfig,
+    MobileIndustryConfig,
     ShopConfig,
     mask_secrets_for_ui,
     save_config,
     save_secrets,
 )
+from .industry.mobile.runner import probe_mobile_devices
 from .scheduler import CollectorEngine
 from .shops.normalizers import PLATFORM_DISPLAY_NAMES, SUPPORTED_PLATFORMS
 
@@ -179,10 +182,13 @@ def create_console_server(
                 self._send_json(404, {"error": "静态资源不存在"})
                 return
             if path == "/api/health":
-                self._send_json(200, {"status": "ok", "service": "shop-pulse-collector"})
+                self._send_json(200, {"status": "ok", "service": "tianchu-collector"})
                 return
             if path == "/api/bit/profiles":
                 self._send_json(200, self._fetch_bit_profiles())
+                return
+            if path == "/api/mobile/devices":
+                self._send_json(200, probe_mobile_devices())
                 return
             if path == "/api/state":
                 cfg, secrets = engine.current_config_and_secrets()
@@ -219,6 +225,8 @@ def create_console_server(
                     cfg.server_url = str(body["server_url"]).strip().rstrip("/")
                 if "bit_api_url" in body and str(body["bit_api_url"]).strip():
                     cfg.bit_api_url = str(body["bit_api_url"]).strip().rstrip("/")
+                if "industry_enabled" in body:
+                    cfg.industry_enabled = bool(body["industry_enabled"])
                 chat_body = body.get("chat") or {}
                 if "enabled" in chat_body:
                     cfg.chat.enabled = bool(chat_body["enabled"])
@@ -252,6 +260,71 @@ def create_console_server(
                     secrets.collector_api_token = tok
                     save_secrets(engine.secrets_path, secrets)
                 engine.log("info", f"已更新服务器与调度配置（目标：{cfg.server_url}）")
+                self._send_json(200, {"ok": True})
+                return
+
+            if path == "/api/mobile/config":
+                cfg, _ = engine.current_config_and_secrets()
+                cur = cfg.mobile_industry
+                valid_plats = ("pdd", "douyin", "taobao", "jd")
+                raw_plats = body.get("platforms")
+                if isinstance(raw_plats, list):
+                    plats = [str(p).strip().lower() for p in raw_plats if str(p).strip().lower() in valid_plats]
+                else:
+                    plats = cur.platforms
+                raw_kws = body.get("keywords")
+                if isinstance(raw_kws, str):
+                    kws = [k.strip() for k in raw_kws.replace("，", ",").split(",") if k.strip()]
+                elif isinstance(raw_kws, list):
+                    kws = [str(k).strip() for k in raw_kws if str(k).strip()]
+                else:
+                    kws = cur.keywords
+                cfg.mobile_industry = MobileIndustryConfig(
+                    enabled=bool(body.get("enabled", cur.enabled)),
+                    start_hour=max(0, min(23, int(body.get("start_hour", cur.start_hour)))),
+                    serial=str(body.get("serial", cur.serial) or "").strip(),
+                    platforms=plats or list(valid_plats),
+                    keywords=kws,
+                    keyword_limit=max(1, min(50, int(body.get("keyword_limit", cur.keyword_limit)))),
+                    search_limit=max(5, min(60, int(body.get("search_limit", cur.search_limit)))),
+                    detail_limit=max(0, min(10, int(body.get("detail_limit", cur.detail_limit)))),
+                    max_reviews=max(0, min(40, int(body.get("max_reviews", cur.max_reviews)))),
+                    capture_thumbs=bool(body.get("capture_thumbs", cur.capture_thumbs)),
+                )
+                save_config(engine.config_path, cfg)
+                engine.log(
+                    "info",
+                    f"已保存手机真机采集配置（{'启用' if cfg.mobile_industry.enabled else '停用'} · 每日 {cfg.mobile_industry.start_hour:02d}:00 · {','.join(cfg.mobile_industry.platforms)}）",
+                )
+                self._send_json(200, {"ok": True})
+                return
+
+            if path.startswith("/api/industry/channels/"):
+                channel = unquote(path.removeprefix("/api/industry/channels/")).strip()
+                cfg, secrets = engine.current_config_and_secrets()
+                existing = cfg.industry_channels.get(channel) or IndustryChannelConfig()
+                cred_ref = existing.credential_ref or f"ind_{_sanitize_ref(channel)}"
+                cfg.industry_channels[channel] = IndustryChannelConfig(
+                    enabled=bool(body.get("enabled", existing.enabled)),
+                    bit_seq=int(body.get("bit_seq", existing.bit_seq)),
+                    bit_name=str(body.get("bit_name", existing.bit_name)).strip(),
+                    credential_ref=cred_ref,
+                    auto_open_window=body.get("auto_open_window", existing.auto_open_window),
+                )
+                save_config(engine.config_path, cfg)
+
+                acc = body.get("account")
+                pwd = body.get("password")
+                if acc is not None or pwd is not None:
+                    cur = secrets.credentials.get(cred_ref, {"account": "", "password": ""})
+                    if acc is not None and str(acc).strip():
+                        cur["account"] = str(acc).strip()
+                    if pwd is not None and str(pwd):
+                        cur["password"] = str(pwd)
+                    secrets.credentials[cred_ref] = cur
+                    save_secrets(engine.secrets_path, secrets)
+                    engine.auth_guard.clear_credential(cred_ref)
+                engine.log("info", f"已更新行业通道 {channel}（Bit {cfg.industry_channels[channel].bit_seq}）")
                 self._send_json(200, {"ok": True})
                 return
 
@@ -378,14 +451,37 @@ def create_console_server(
                 self._send_json(200, {"ok": True, "started": True})
                 return
 
+            if path == "/api/actions/run-mobile":
+                raw_plats = body.get("platforms")
+                plats = (
+                    [str(p).strip().lower() for p in raw_plats if str(p).strip()]
+                    if isinstance(raw_plats, list) and raw_plats
+                    else None
+                )
+                raw_kws = body.get("keywords")
+                kws = (
+                    [str(k).strip() for k in raw_kws if str(k).strip()]
+                    if isinstance(raw_kws, list) and raw_kws
+                    else None
+                )
+
+                def _bg_mobile() -> None:
+                    engine.run_mobile_once(platforms=plats, keywords=kws, manual=True)
+
+                threading.Thread(target=_bg_mobile, daemon=True, name="collector-manual-mobile").start()
+                self._send_json(200, {"ok": True, "started": True})
+                return
+
             if path == "/api/actions/run-once":
                 run_shops = bool(body.get("run_shops", True))
+                run_industry = bool(body.get("run_industry", True))
                 shop_key = body.get("shop_key") or None
                 force = bool(body.get("force", False))
 
                 def _bg() -> None:
                     engine.run_once(
                         run_shops=run_shops,
+                        run_industry=run_industry,
                         shop_key=shop_key,
                         force=force,
                         manual=True,
@@ -441,7 +537,6 @@ def create_console_server(
                     if s.shop_key == shop_key:
                         enabled_val = bool(body.get("enabled", s.enabled))
                         s.enabled = enabled_val
-                        s.chat_enabled = enabled_val
                         found = True
                         break
                 if not found:

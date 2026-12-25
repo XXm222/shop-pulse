@@ -81,7 +81,7 @@ def _cmd_configure() -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="collector", description="ShopPulse 多平台电商本地采集器")
+    parser = argparse.ArgumentParser(prog="collector", description="ShopPulse 多店与行业本地采集器")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_daemon = sub.add_parser("daemon", help="启动本地定时采集与本地网页控制台")
@@ -90,9 +90,10 @@ def main(argv: list[str] | None = None) -> int:
     p_daemon.add_argument("--open", action="store_true", help="自动打开浏览器控制台")
 
     p_run = sub.add_parser("run-once", help="手动执行一轮采集并上传")
-    p_run.add_argument("--shops", action="store_true", help="采集店铺经营日报")
+    p_run.add_argument("--shops", action="store_true", help="仅采集店铺")
+    p_run.add_argument("--industry", action="store_true", help="仅采集行业")
     p_run.add_argument("--chats", action="store_true", help="仅采集客服聊天记录")
-    p_run.add_argument("--day", default=None, help="指定聊天采集业务日 (YYYY-MM-DD)")
+    p_run.add_argument("--day", default=None, help="指定业务日 (YYYY-MM-DD，默认昨日，支持店铺历史补采与客服聊天)")
     p_run.add_argument("--shop", default=None, help="仅采集指定 shop_key")
     p_run.add_argument("--force", action="store_true", help="忽略当日已上传标记强制重跑/续传")
     p_run.add_argument("--reset-checkpoint", action="store_true", help="清空本地聊天检查点后从头重采")
@@ -129,19 +130,18 @@ def main(argv: list[str] | None = None) -> int:
             )
             print(json.dumps(res, ensure_ascii=False, indent=2))
             return 0 if res.get("ok") else 1
+        run_shops = args.shops or (not args.shops and not args.industry) or bool(args.shop)
+        run_industry = args.industry or (not args.shops and not args.industry)
+        if args.shop or args.day:
+            run_industry = False
         res = engine.run_once(
-            run_shops=True,
+            run_shops=run_shops,
+            run_industry=run_industry,
             shop_key=args.shop,
+            day=args.day,
             force=args.force,
             manual=True,
         )
-        if res.get("ok"):
-            engine.run_chats_once(
-                day=args.day,
-                shop_key=args.shop,
-                force=args.force,
-                manual=True,
-            )
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0 if res.get("ok") else 1
 

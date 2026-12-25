@@ -11,7 +11,13 @@ from pathlib import Path
 import httpx
 
 from .config import TIMEZONE
-from .providers import QuotaExceededError, check_quota, has_direct_credentials, record_usage
+from .providers import (
+    QuotaExceededError,
+    check_quota,
+    get_provider_secret,
+    has_direct_credentials,
+    record_usage,
+)
 
 DEEPSEEK_KEY = "deepseek"
 VOLC_SEARCH_KEY = "volc"
@@ -80,9 +86,9 @@ def check_providers() -> dict[str, bool]:
 
 
 def _direct_volc_search(payload: dict) -> dict:
-    api_key = (os.getenv("VOLC_SEARCH_API_KEY") or "").strip()
+    api_key, _ = get_provider_secret("volc")
     if not api_key:
-        raise ProviderError("未配置 VOLC_SEARCH_API_KEY，请先在环境变量中填入火山联网搜索 API Key")
+        raise ProviderError("未配置 VOLC_SEARCH_API_KEY，请先在环境变量或采集器控制台配置火山联网搜索 API Key")
     endpoint = (
         os.getenv("VOLC_SEARCH_ENDPOINT")
         or "https://open.feedcoopapi.com/search_api/web_search"
@@ -101,9 +107,9 @@ def _direct_volc_search(payload: dict) -> dict:
 
 
 def _direct_deepseek_review(instructions: str, content: str, schema, *, max_tokens: int):
-    api_key = (os.getenv("DEEPSEEK_API_KEY") or "").strip()
+    api_key, _ = get_provider_secret("deepseek")
     if not api_key:
-        raise ProviderError("未配置 DEEPSEEK_API_KEY，请先在环境变量中填入 DeepSeek API Key")
+        raise ProviderError("未配置 DEEPSEEK_API_KEY，请先在环境变量或采集器控制台配置 DeepSeek API Key")
     base_url = (os.getenv("DEEPSEEK_BASE_URL") or "https://api.deepseek.com").rstrip("/")
     model = (os.getenv("DEEPSEEK_MODEL") or "deepseek-chat").strip()
     schema_hint = json.dumps(schema.model_json_schema(), ensure_ascii=False)

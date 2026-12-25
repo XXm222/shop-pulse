@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import json
 import mimetypes
+import os
 import threading
+import urllib.error
+import urllib.parse
 import urllib.request
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -13,6 +16,8 @@ from typing import Any
 from urllib.parse import unquote, urlsplit
 
 from .config import (
+    API_INTEL_CATALOG,
+    ApiIntelProviderConfig,
     IndustryChannelConfig,
     MobileIndustryConfig,
     ShopConfig,
@@ -182,7 +187,7 @@ def create_console_server(
                 self._send_json(404, {"error": "静态资源不存在"})
                 return
             if path == "/api/health":
-                self._send_json(200, {"status": "ok", "service": "tianchu-collector"})
+                self._send_json(200, {"status": "ok", "service": "shop-pulse-collector"})
                 return
             if path == "/api/bit/profiles":
                 self._send_json(200, self._fetch_bit_profiles())
@@ -197,6 +202,7 @@ def create_console_server(
                     {
                         "config": cfg.to_dict(),
                         "secrets_masked": mask_secrets_for_ui(secrets),
+                        "api_intel_catalog": list(API_INTEL_CATALOG),
                         "status": engine.status_snapshot(),
                         "supported_platforms": [
                             {"id": p, "label": PLATFORM_DISPLAY_NAMES.get(p, p), "adapted": p in SUPPORTED_PLATFORMS}
@@ -328,6 +334,44 @@ def create_console_server(
                 self._send_json(200, {"ok": True})
                 return
 
+            if path.startswith("/api/industry/api-providers/"):
+                prov = unquote(path.removeprefix("/api/industry/api-providers/")).strip().lower()
+                catalog_item = next((x for x in API_INTEL_CATALOG if x["key"] == prov), None)
+                if not catalog_item:
+                    self._send_json(404, {"error": f"不支持的 API 通道: {prov}"})
+                    return
+                cfg, secrets = engine.current_config_and_secrets()
+                cur = cfg.api_intel.get(prov) or ApiIntelProviderConfig(
+                    daily_limit=int(catalog_item["default_daily_limit"]),
+                    base_url=str(catalog_item["default_base_url"]),
+                    model=str(catalog_item["default_model"]),
+                )
+                cfg.api_intel[prov] = ApiIntelProviderConfig(
+                    enabled=bool(body.get("enabled", cur.enabled)),
+                    daily_limit=max(0, min(100000, int(body.get("daily_limit", cur.daily_limit)))),
+                    base_url=str(body.get("base_url", cur.base_url) or "").strip(),
+                    model=str(body.get("model", cur.model) or "").strip(),
+                )
+                save_config(engine.config_path, cfg)
+
+                new_key = body.get("api_key")
+                new_secret = body.get("api_secret")
+                if (new_key is not None and str(new_key).strip()) or (new_secret is not None and str(new_secret).strip()):
+                    pair = secrets.api_keys.get(prov, {"api_key": "", "api_secret": ""})
+                    if new_key is not None and str(new_key).strip():
+                        pair["api_key"] = str(new_key).strip()
+                    if new_secret is not None and str(new_secret).strip():
+                        pair["api_secret"] = str(new_secret).strip()
+                    secrets.api_keys[prov] = pair
+                    save_secrets(engine.secrets_path, secrets)
+
+                engine.log(
+                    "info",
+                    f"已保存 API 情报通道 {catalog_item['name']}（{'启用' if cfg.api_intel[prov].enabled else '停用'} · 日上限 {cfg.api_intel[prov].daily_limit} 次）",
+                )
+                self._send_json(200, {"ok": True})
+                return
+
             self._send_json(404, {"error": "未找到接口"})
 
         def do_POST(self) -> None:
@@ -387,6 +431,63 @@ def create_console_server(
                     engine.auth_guard.clear_credential(cred_ref)
                 engine.log("info", f"已保存店铺 {name}（{platform} · Bit {bit_seq}）")
                 self._send_json(200, {"ok": True, "shop_key": shop_key, "credential_ref": cred_ref})
+                return
+
+            if path == "/api/actions/test-api-provider":
+                prov = str(body.get("provider") or "").strip().lower()
+                catalog_item = next((x for x in API_INTEL_CATALOG if x["key"] == prov), None)
+                if not catalog_item:
+                    self._send_json(404, {"error": f"不支持的 API 通道: {prov}"})
+                    return
+                cfg, secrets = engine.current_config_and_secrets()
+                p_cfg = cfg.api_intel.get(prov)
+                pair = secrets.api_keys.get(prov) or {}
+                api_key = pair.get("api_key") or os.getenv(catalog_item["env_key"], "").strip()
+                api_secret = pair.get("api_secret") or (
+                    os.getenv(catalog_item["env_secret"], "").strip() if catalog_item["env_secret"] else ""
+                )
+                if not api_key or (catalog_item["needs_secret"] and not api_secret):
+                    self._send_json(200, {"ok": False, "error": "尚未配置完整的 API Key / Secret，请先保存后再测"})
+                    return
+                try:
+                    if prov == "volc":
+                        endpoint = (p_cfg.base_url if p_cfg and p_cfg.base_url else catalog_item["default_base_url"]).strip()
+                        req = urllib.request.Request(
+                            endpoint,
+                            data=json.dumps({"Query": "折叠泡澡桶", "SearchType": "web", "Count": 1}).encode("utf-8"),
+                            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                            method="POST",
+                        )
+                    elif prov == "deepseek":
+                        base_url = (p_cfg.base_url if p_cfg and p_cfg.base_url else catalog_item["default_base_url"]).rstrip("/")
+                        req = urllib.request.Request(
+                            f"{base_url}/v1/models",
+                            headers={"Authorization": f"Bearer {api_key}"},
+                            method="GET",
+                        )
+                    elif prov == "tikhub":
+                        base_url = (p_cfg.base_url if p_cfg and p_cfg.base_url else catalog_item["default_base_url"]).rstrip("/")
+                        req = urllib.request.Request(
+                            f"{base_url}/tikhub/user/get_user_info",
+                            headers={"Authorization": f"Bearer {api_key}"},
+                            method="GET",
+                        )
+                    else:
+                        base_url = (p_cfg.base_url if p_cfg and p_cfg.base_url else catalog_item["default_base_url"]).rstrip("/")
+                        qs = urllib.parse.urlencode({"key": api_key, "secret": api_secret, "q": "泡澡桶", "page": 1})
+                        req = urllib.request.Request(f"{base_url}/taobao/item_search/?{qs}", method="GET")
+                    with urllib.request.urlopen(req, timeout=12) as resp:
+                        code = int(getattr(resp, "status", 200))
+                    engine.log("info", f"API 通道 {catalog_item['name']} 连通测试通过（HTTP {code}）")
+                    self._send_json(200, {"ok": True, "status": code, "message": f"连通正常（HTTP {code}）"})
+                except urllib.error.HTTPError as exc:
+                    msg = f"接口返回 HTTP {exc.code}（请检查 Key 权限或余额）"
+                    engine.log("warn", f"API 通道 {catalog_item['name']} 测试失败：{msg}")
+                    self._send_json(200, {"ok": False, "error": msg})
+                except Exception as exc:
+                    msg = f"连接异常：{type(exc).__name__}"
+                    engine.log("warn", f"API 通道 {catalog_item['name']} 测试失败：{msg}")
+                    self._send_json(200, {"ok": False, "error": msg})
                 return
 
             if path == "/api/actions/test-connection":

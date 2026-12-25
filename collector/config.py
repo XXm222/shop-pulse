@@ -89,6 +89,86 @@ class MobileIndustryConfig:
 
 
 @dataclass
+class ApiIntelProviderConfig:
+    enabled: bool = False
+    daily_limit: int = 300
+    base_url: str = ""
+    model: str = ""
+
+
+API_INTEL_CATALOG: tuple[dict[str, Any], ...] = (
+    {
+        "key": "volc",
+        "name": "火山豆包联网搜索",
+        "short": "豆",
+        "kind": "search_ai",
+        "platforms": ["京东评价", "淘宝评价", "小红书", "什么值得买", "知乎", "1688", "海外电商"],
+        "default_daily_limit": 300,
+        "default_base_url": "https://open.feedcoopapi.com/search_api/web_search",
+        "default_model": "",
+        "needs_secret": False,
+        "env_key": "VOLC_SEARCH_API_KEY",
+        "env_secret": "",
+        "pricing_note": "按量计费 · 公开网页检索与中差评站点聚合",
+    },
+    {
+        "key": "deepseek",
+        "name": "DeepSeek 检索与精析",
+        "short": "DS",
+        "kind": "search_ai",
+        "platforms": ["原文校验", "竞品痛点抽取", "结构化摘要"],
+        "default_daily_limit": 400,
+        "default_base_url": "https://api.deepseek.com",
+        "default_model": "deepseek-chat",
+        "needs_secret": False,
+        "env_key": "DEEPSEEK_API_KEY",
+        "env_secret": "",
+        "pricing_note": "按 Token 计费 · 去重审核与用户痛点结构化抽取",
+    },
+    {
+        "key": "tikhub",
+        "name": "TikHub 社媒电商 API",
+        "short": "TH",
+        "kind": "ecommerce_api",
+        "platforms": ["抖音", "小红书", "TikTok"],
+        "default_daily_limit": 120,
+        "default_base_url": "https://api.tikhub.io/api/v1",
+        "default_model": "",
+        "needs_secret": False,
+        "env_key": "TIKHUB_API_KEY",
+        "env_secret": "",
+        "pricing_note": "纯按量 $0.001~$0.01/次 · 无月租，适合社媒种草与笔记检索",
+    },
+    {
+        "key": "onebound",
+        "name": "万邦 OneBound 电商 API",
+        "short": "万",
+        "kind": "ecommerce_api",
+        "platforms": ["淘宝", "天猫", "京东", "1688", "拼多多(单购)"],
+        "default_daily_limit": 100,
+        "default_base_url": "https://api-gw.onebound.cn",
+        "default_model": "",
+        "needs_secret": True,
+        "env_key": "ONEBOUND_API_KEY",
+        "env_secret": "ONEBOUND_API_SECRET",
+        "pricing_note": "Token / 年租套餐 · 商品详情与评价标准接口",
+    },
+)
+
+
+def default_api_intel_providers() -> dict[str, ApiIntelProviderConfig]:
+    return {
+        item["key"]: ApiIntelProviderConfig(
+            enabled=False,
+            daily_limit=int(item["default_daily_limit"]),
+            base_url=str(item["default_base_url"]),
+            model=str(item["default_model"]),
+        )
+        for item in API_INTEL_CATALOG
+    }
+
+
+@dataclass
 class CollectorConfig:
     node_id: str = field(default_factory=lambda: f"node-{socket.gethostname().split('.')[0]}")
     server_url: str = "http://127.0.0.1:8005"
@@ -96,6 +176,7 @@ class CollectorConfig:
     schedule: ScheduleConfig = field(default_factory=ScheduleConfig)
     industry: IndustryConfig = field(default_factory=IndustryConfig)
     mobile_industry: MobileIndustryConfig = field(default_factory=MobileIndustryConfig)
+    api_intel: dict[str, ApiIntelProviderConfig] = field(default_factory=default_api_intel_providers)
     chat: ChatConfig = field(default_factory=ChatConfig)
     shops: list[ShopConfig] = field(default_factory=list)
 
@@ -110,6 +191,7 @@ class CollectorConfig:
                 "channels": {k: asdict(v) for k, v in self.industry.channels.items()},
             },
             "mobile_industry": asdict(self.mobile_industry),
+            "api_intel": {k: asdict(v) for k, v in self.api_intel.items()},
             "chat": asdict(self.chat),
             "shops": [asdict(s) for s in self.shops],
         }
@@ -195,6 +277,17 @@ class CollectorConfig:
             max_reviews=max(0, min(40, int(mob_raw.get("max_reviews", default_mob.max_reviews)))),
             capture_thumbs=bool(mob_raw.get("capture_thumbs", default_mob.capture_thumbs)),
         )
+        api_intel_raw = raw.get("api_intel") or {}
+        api_intel = default_api_intel_providers()
+        for key, default_p in list(api_intel.items()):
+            p_raw = api_intel_raw.get(key)
+            if isinstance(p_raw, dict):
+                api_intel[key] = ApiIntelProviderConfig(
+                    enabled=bool(p_raw.get("enabled", default_p.enabled)),
+                    daily_limit=max(0, min(100000, int(p_raw.get("daily_limit", default_p.daily_limit)))),
+                    base_url=str(p_raw.get("base_url", default_p.base_url) or "").strip(),
+                    model=str(p_raw.get("model", default_p.model) or "").strip(),
+                )
         default_cfg = cls()
         return cls(
             node_id=str(raw.get("node_id") or default_cfg.node_id).strip(),
@@ -203,6 +296,7 @@ class CollectorConfig:
             schedule=sched,
             industry=ind,
             mobile_industry=mob,
+            api_intel=api_intel,
             chat=chat,
             shops=shops,
         )
@@ -212,11 +306,13 @@ class CollectorConfig:
 class SecretsStore:
     collector_api_token: str = ""
     credentials: dict[str, dict[str, str]] = field(default_factory=dict)
+    api_keys: dict[str, dict[str, str]] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "collector_api_token": self.collector_api_token,
             "credentials": self.credentials,
+            "api_keys": self.api_keys,
         }
 
     @classmethod
@@ -228,9 +324,17 @@ class SecretsStore:
                     "account": str(pair.get("account", "")),
                     "password": str(pair.get("password", "")),
                 }
+        api_keys: dict[str, dict[str, str]] = {}
+        for k, pair in (raw.get("api_keys") or {}).items():
+            if isinstance(pair, dict):
+                api_keys[str(k)] = {
+                    "api_key": str(pair.get("api_key", "")).strip(),
+                    "api_secret": str(pair.get("api_secret", "")).strip(),
+                }
         return cls(
             collector_api_token=str(raw.get("collector_api_token", "")).strip(),
             credentials=creds,
+            api_keys=api_keys,
         )
 
 
@@ -320,9 +424,18 @@ def _mask_account(account: str) -> str:
     return acc[:3] + "****" + acc[-2:]
 
 
+def _mask_secret_key(val: str) -> str:
+    s = val.strip()
+    if not s:
+        return ""
+    if len(s) >= 10:
+        return s[:4] + "****" + s[-4:]
+    return "****"
+
+
 def mask_secrets_for_ui(secrets: SecretsStore) -> dict[str, Any]:
     token = secrets.collector_api_token
-    masked_token = (token[:4] + "****" + token[-4:]) if len(token) >= 10 else ("****" if token else "")
+    masked_token = _mask_secret_key(token)
     creds_out: dict[str, dict[str, Any]] = {}
     for ref, pair in secrets.credentials.items():
         acc = pair.get("account", "")
@@ -332,8 +445,23 @@ def mask_secrets_for_ui(secrets: SecretsStore) -> dict[str, Any]:
             "has_account": bool(acc),
             "has_password": bool(pwd),
         }
+    api_keys_out: dict[str, dict[str, Any]] = {}
+    for item in API_INTEL_CATALOG:
+        k = item["key"]
+        pair = secrets.api_keys.get(k) or {}
+        ak = pair.get("api_key") or os.getenv(item["env_key"], "").strip()
+        sec = pair.get("api_secret") or (os.getenv(item["env_secret"], "").strip() if item["env_secret"] else "")
+        source = "local" if pair.get("api_key") else ("env" if ak else "")
+        api_keys_out[k] = {
+            "has_key": bool(ak),
+            "key_masked": _mask_secret_key(ak),
+            "has_secret": bool(sec),
+            "secret_masked": _mask_secret_key(sec),
+            "source": source,
+        }
     return {
         "has_token": bool(token),
         "token_masked": masked_token,
         "credentials": creds_out,
+        "api_keys": api_keys_out,
     }

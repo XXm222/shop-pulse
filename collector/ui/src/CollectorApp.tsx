@@ -33,6 +33,7 @@ import {
   ChevronDown,
   ChevronUp,
   Copy,
+  ExternalLink,
   Globe,
   Layers,
   Monitor,
@@ -40,6 +41,7 @@ import {
   Play,
   Plus,
   RefreshCw,
+  Search,
   Send,
   Settings,
   ShieldCheck,
@@ -108,6 +110,28 @@ interface IndustryChannel {
   auto_open_window?: boolean | null
 }
 
+interface ApiIntelProviderConfig {
+  enabled: boolean
+  daily_limit: number
+  base_url: string
+  model: string
+}
+
+interface ApiIntelCatalogItem {
+  key: string
+  name: string
+  short: string
+  kind: 'search_ai' | 'ecommerce_api'
+  platforms: string[]
+  default_daily_limit: number
+  default_base_url: string
+  default_model: string
+  needs_secret: boolean
+  env_key: string
+  env_secret: string
+  pricing_note: string
+}
+
 interface CollectorStateResponse {
   config: {
     node_id: string
@@ -128,6 +152,7 @@ interface CollectorStateResponse {
       channels: Record<string, IndustryChannel>
     }
     mobile_industry?: MobileIndustryConfig
+    api_intel?: Record<string, ApiIntelProviderConfig>
     chat?: {
       enabled: boolean
       lookback_days: number
@@ -137,6 +162,7 @@ interface CollectorStateResponse {
     }
     shops: ShopConfig[]
   }
+  api_intel_catalog?: ApiIntelCatalogItem[]
   secrets_masked: {
     has_token: boolean
     token_masked: string
@@ -146,6 +172,16 @@ interface CollectorStateResponse {
         account_masked: string
         has_account: boolean
         has_password: boolean
+      }
+    >
+    api_keys?: Record<
+      string,
+      {
+        has_key: boolean
+        key_masked: string
+        has_secret: boolean
+        secret_masked: string
+        source: string
       }
     >
   }
@@ -243,8 +279,12 @@ export function CollectorApp() {
   const { message } = AntdApp.useApp()
   const [state, setState] = useState<CollectorStateResponse | null>(null)
   const [activeTab, setActiveTab] = useState<'shops' | 'industry' | 'settings' | 'logs'>('shops')
-  const [industryMode, setIndustryMode] = useState<'mobile' | 'pc'>('mobile')
+  const [industryMode, setIndustryMode] = useState<'mobile' | 'pc' | 'api'>('mobile')
   const [expandedChannel, setExpandedChannel] = useState<string | null>(null)
+  const [expandedApiProvider, setExpandedApiProvider] = useState<string | null>(null)
+  const [apiDrafts, setApiDrafts] = useState<
+    Record<string, { enabled: boolean; daily_limit: number; base_url: string; model: string; api_key: string; api_secret: string }>
+  >({})
   const [platformFilter, setPlatformFilter] = useState<string>('all')
   const [searchText, setSearchText] = useState('')
   const [logLevel, setLogLevel] = useState<string>('all')
@@ -326,6 +366,22 @@ export function CollectorApp() {
             }
           }
           setChannelDrafts(drafts)
+          const nextApiDrafts: Record<
+            string,
+            { enabled: boolean; daily_limit: number; base_url: string; model: string; api_key: string; api_secret: string }
+          > = {}
+          for (const item of data.api_intel_catalog || []) {
+            const cur = data.config.api_intel?.[item.key]
+            nextApiDrafts[item.key] = {
+              enabled: Boolean(cur?.enabled),
+              daily_limit: cur?.daily_limit ?? item.default_daily_limit,
+              base_url: cur?.base_url || item.default_base_url,
+              model: cur?.model || item.default_model,
+              api_key: '',
+              api_secret: '',
+            }
+          }
+          setApiDrafts(nextApiDrafts)
           const mob = data.config.mobile_industry
           if (mob) {
             setMobileDraft({
@@ -516,6 +572,50 @@ export function CollectorApp() {
       await loadState(false)
     } catch (err: any) {
       message.error(`删除失败：${err.message}`)
+    }
+  }
+
+  const handleSaveApiProvider = async (provKey: string, provName: string) => {
+    const draft = apiDrafts[provKey]
+    if (!draft) return
+    try {
+      setLoadingAction(`api-${provKey}`)
+      await apiRequest('PUT', `/api/industry/api-providers/${encodeURIComponent(provKey)}`, {
+        enabled: draft.enabled,
+        daily_limit: draft.daily_limit,
+        base_url: draft.base_url.trim(),
+        model: draft.model.trim(),
+        api_key: draft.api_key.trim() || undefined,
+        api_secret: draft.api_secret.trim() || undefined,
+      })
+      message.success(`${provName} 配置已保存（密钥以 0600 权限仅存本机）`)
+      setApiDrafts((prev) => ({
+        ...prev,
+        [provKey]: { ...prev[provKey], api_key: '', api_secret: '' },
+      }))
+      await loadState(false)
+    } catch (err: any) {
+      message.error(`保存失败：${err.message}`)
+    } finally {
+      setLoadingAction(null)
+    }
+  }
+
+  const handleTestApiProvider = async (provKey: string, provName: string) => {
+    try {
+      setLoadingAction(`test-api-${provKey}`)
+      const res = await apiRequest<{ ok: boolean; message?: string; error?: string }>(
+        'POST',
+        '/api/actions/test-api-provider',
+        { provider: provKey },
+      )
+      if (res.ok) message.success(`${provName}：${res.message || '连通正常'}`)
+      else message.warning(`${provName}：${res.error || '测试未通过'}`)
+      await loadState(false)
+    } catch (err: any) {
+      message.error(`测试异常：${err.message}`)
+    } finally {
+      setLoadingAction(null)
     }
   }
 
@@ -1273,12 +1373,16 @@ export function CollectorApp() {
             </Card>
           )}
 
-          {/* Tab 2: Industry Channels — Clean 2-Mode Workspace (Mobile ADB vs PC BitBrowser) */}
+          {/* Tab 2: Industry Channels — Clean 3-Mode Workspace (Mobile ADB / PC BitBrowser / API Intel) */}
           {activeTab === 'industry' && (() => {
             const readyPhone = mobileDevices.devices.find((x) => x.ready)
             const mobileSummary = state?.status.mobile_status
             const pcChannels = Object.entries(state?.config.industry.channels || {})
             const pcEnabledCount = pcChannels.filter(([, ch]) => ch.enabled).length
+            const apiCatalog = state?.api_intel_catalog || []
+            const apiConfiguredCount = apiCatalog.filter(
+              (item) => state?.secrets_masked.api_keys?.[item.key]?.has_key,
+            ).length
 
             const mobilePlatformList = [
               { id: 'pdd', label: '拼多多', sub: '稳健档 · 5词/轮', badge: 'pdd' },
@@ -1294,7 +1398,7 @@ export function CollectorApp() {
                   <Segmented
                     className="industry-mode-switch"
                     value={industryMode}
-                    onChange={(v) => setIndustryMode(v as 'mobile' | 'pc')}
+                    onChange={(v) => setIndustryMode(v as 'mobile' | 'pc' | 'api')}
                     options={[
                       {
                         value: 'mobile',
@@ -1328,6 +1432,22 @@ export function CollectorApp() {
                           </span>
                         ),
                       },
+                      {
+                        value: 'api',
+                        label: (
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 13.5, fontWeight: 500 }}>
+                            <Search size={14} />
+                            <span>API 情报检索</span>
+                            <Tag
+                              bordered={false}
+                              color={apiConfiguredCount > 0 ? 'success' : 'default'}
+                              style={{ marginInlineEnd: 0, fontSize: 11, lineHeight: '18px' }}
+                            >
+                              {apiConfiguredCount}/{apiCatalog.length || 4}
+                            </Tag>
+                          </span>
+                        ),
+                      },
                     ]}
                   />
 
@@ -1347,7 +1467,7 @@ export function CollectorApp() {
                           立即真机采集（{mobileDraft.platforms.length} 平台）
                         </Button>
                       </>
-                    ) : (
+                    ) : industryMode === 'pc' ? (
                       <Button
                         type="primary"
                         icon={<Play size={14} />}
@@ -1355,6 +1475,16 @@ export function CollectorApp() {
                         onClick={() => handleRunOnce(false, true)}
                       >
                         立即跑 PC 行业
+                      </Button>
+                    ) : (
+                      <Button
+                        icon={<ExternalLink size={14} />}
+                        onClick={() => {
+                          const base = (state?.config.server_url || 'http://127.0.0.1:8005').replace(/\/$/, '')
+                          window.open(`${base}/industry?view=history&tab=intel`, '_blank', 'noopener,noreferrer')
+                        }}
+                      >
+                        打开看板情报采集页
                       </Button>
                     )}
                   </Space>
@@ -1778,6 +1908,232 @@ export function CollectorApp() {
                                     onClick={() => handleSaveChannel(name)}
                                   >
                                     保存 {name} 绑定
+                                  </Button>
+                                </div>
+                              </Form>
+                            </div>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+
+                {/* Mode 3: API Intel Search Providers (Volcengine / DeepSeek / TikHub / OneBound) */}
+                {industryMode === 'api' && (
+                  <div className="industry-surface">
+                    <div className="industry-section">
+                      <div className="industry-section-head">
+                        <div>
+                          <div className="industry-section-title" style={{ fontSize: 15 }}>
+                            API 情报检索与大模型精析通道
+                          </div>
+                          <div className="industry-section-sub">
+                            配置火山豆包联网搜索、DeepSeek 结构化抽取、TikHub / 万邦 API Key（0600 权限仅存本机，保存后看板情报采集立即生效）。
+                          </div>
+                        </div>
+                        <Tag color={apiConfiguredCount > 0 ? 'success' : 'default'} style={{ marginInlineEnd: 0 }}>
+                          已配置 {apiConfiguredCount} / {apiCatalog.length} 个通道
+                        </Tag>
+                      </div>
+                    </div>
+
+                    {apiCatalog.map((item) => {
+                      const curCfg = state?.config.api_intel?.[item.key]
+                      const draft = apiDrafts[item.key] || {
+                        enabled: Boolean(curCfg?.enabled),
+                        daily_limit: curCfg?.daily_limit ?? item.default_daily_limit,
+                        base_url: curCfg?.base_url || item.default_base_url,
+                        model: curCfg?.model || item.default_model,
+                        api_key: '',
+                        api_secret: '',
+                      }
+                      const secretInfo = state?.secrets_masked.api_keys?.[item.key]
+                      const isOpen = expandedApiProvider === item.key
+                      const badgeBg = item.kind === 'search_ai' ? '#ecfeff' : '#f5f3ff'
+                      const badgeColor = item.kind === 'search_ai' ? '#0e7490' : '#6d28d9'
+                      const badgeBorder = item.kind === 'search_ai' ? '#a5f3fc' : '#ddd6fe'
+
+                      return (
+                        <div className="pc-channel-row" key={item.key}>
+                          <div className="pc-channel-summary">
+                            <Switch
+                              size="small"
+                              checked={draft.enabled}
+                              onChange={(checked) => {
+                                setApiDrafts((prev) => ({
+                                  ...prev,
+                                  [item.key]: { ...draft, enabled: checked },
+                                }))
+                                if (!isOpen) setExpandedApiProvider(item.key)
+                              }}
+                            />
+
+                            <Space size={10}>
+                              <div
+                                className="collector-plat-avatar"
+                                style={{
+                                  width: 28,
+                                  height: 28,
+                                  fontSize: 11.5,
+                                  background: badgeBg,
+                                  color: badgeColor,
+                                  border: `1px solid ${badgeBorder}`,
+                                }}
+                              >
+                                {item.short}
+                              </div>
+                              <div>
+                                <Text strong style={{ fontSize: 13.5, display: 'block', lineHeight: 1.3 }}>
+                                  {item.name}
+                                </Text>
+                                <Text style={{ fontSize: 11.5, color: '#64748b' }}>
+                                  {item.pricing_note}
+                                </Text>
+                              </div>
+                            </Space>
+
+                            <Space size={[4, 4]} wrap>
+                              {item.platforms.slice(0, 4).map((p) => (
+                                <Tag key={p} style={{ marginInlineEnd: 0, fontSize: 11 }}>
+                                  {p}
+                                </Tag>
+                              ))}
+                              {item.platforms.length > 4 && (
+                                <Tag style={{ marginInlineEnd: 0, fontSize: 11 }}>
+                                  +{item.platforms.length - 4}
+                                </Tag>
+                              )}
+                            </Space>
+
+                            <Space size={6} wrap>
+                              {secretInfo?.has_key ? (
+                                <Tag color="success" style={{ marginInlineEnd: 0 }}>
+                                  已配置 {secretInfo.key_masked}
+                                </Tag>
+                              ) : (
+                                <Tag style={{ marginInlineEnd: 0 }}>待配置 {item.env_key}</Tag>
+                              )}
+                              <Text style={{ fontSize: 12, color: '#52606d' }}>
+                                {draft.daily_limit} 次/天
+                              </Text>
+                            </Space>
+
+                            <Button
+                              size="small"
+                              type={isOpen ? 'default' : 'text'}
+                              icon={isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                              onClick={() => setExpandedApiProvider(isOpen ? null : item.key)}
+                            >
+                              {isOpen ? '收起' : '配置'}
+                            </Button>
+                          </div>
+
+                          {isOpen && (
+                            <div className="pc-channel-editor">
+                              <Form layout="vertical" size="middle">
+                                <Row gutter={[14, 0]}>
+                                  <Col xs={24} md={item.needs_secret ? 6 : 8}>
+                                    <Form.Item
+                                      label={`${item.env_key}（留空不改）`}
+                                      style={{ marginBottom: 12 }}
+                                    >
+                                      <Input.Password
+                                        placeholder={secretInfo?.key_masked || '粘贴 API Key（仅存本机）'}
+                                        value={draft.api_key}
+                                        onChange={(e) =>
+                                          setApiDrafts((prev) => ({
+                                            ...prev,
+                                            [item.key]: { ...draft, api_key: e.target.value },
+                                          }))
+                                        }
+                                      />
+                                    </Form.Item>
+                                  </Col>
+                                  {item.needs_secret && (
+                                    <Col xs={24} md={6}>
+                                      <Form.Item
+                                        label={`${item.env_secret}（留空不改）`}
+                                        style={{ marginBottom: 12 }}
+                                      >
+                                        <Input.Password
+                                          placeholder={secretInfo?.secret_masked || '粘贴 API Secret'}
+                                          value={draft.api_secret}
+                                          onChange={(e) =>
+                                            setApiDrafts((prev) => ({
+                                              ...prev,
+                                              [item.key]: { ...draft, api_secret: e.target.value },
+                                            }))
+                                          }
+                                        />
+                                      </Form.Item>
+                                    </Col>
+                                  )}
+                                  <Col xs={24} md={item.key === 'deepseek' ? 7 : item.needs_secret ? 8 : 11}>
+                                    <Form.Item label="接口地址 (Endpoint / Base URL)" style={{ marginBottom: 12 }}>
+                                      <Input
+                                        value={draft.base_url}
+                                        onChange={(e) =>
+                                          setApiDrafts((prev) => ({
+                                            ...prev,
+                                            [item.key]: { ...draft, base_url: e.target.value },
+                                          }))
+                                        }
+                                      />
+                                    </Form.Item>
+                                  </Col>
+                                  {item.key === 'deepseek' && (
+                                    <Col xs={12} md={4}>
+                                      <Form.Item label="模型名" style={{ marginBottom: 12 }}>
+                                        <Input
+                                          value={draft.model}
+                                          onChange={(e) =>
+                                            setApiDrafts((prev) => ({
+                                              ...prev,
+                                              [item.key]: { ...draft, model: e.target.value },
+                                            }))
+                                          }
+                                        />
+                                      </Form.Item>
+                                    </Col>
+                                  )}
+                                  <Col xs={12} md={item.key === 'deepseek' ? 5 : item.needs_secret ? 4 : 5}>
+                                    <Form.Item label="每日调用上限" style={{ marginBottom: 12 }}>
+                                      <InputNumber
+                                        min={0}
+                                        max={100000}
+                                        style={{ width: '100%' }}
+                                        addonAfter="次"
+                                        value={draft.daily_limit}
+                                        onChange={(v) =>
+                                          setApiDrafts((prev) => ({
+                                            ...prev,
+                                            [item.key]: { ...draft, daily_limit: Number(v ?? 0) },
+                                          }))
+                                        }
+                                      />
+                                    </Form.Item>
+                                  </Col>
+                                </Row>
+                                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, paddingBottom: 12 }}>
+                                  <Button
+                                    size="small"
+                                    icon={<Activity size={13} />}
+                                    loading={loadingAction === `test-api-${item.key}`}
+                                    onClick={() => handleTestApiProvider(item.key, item.name)}
+                                  >
+                                    测试连通
+                                  </Button>
+                                  <Button size="small" onClick={() => setExpandedApiProvider(null)}>
+                                    取消
+                                  </Button>
+                                  <Button
+                                    size="small"
+                                    type="primary"
+                                    loading={loadingAction === `api-${item.key}`}
+                                    onClick={() => handleSaveApiProvider(item.key, item.name)}
+                                  >
+                                    保存配置
                                   </Button>
                                 </div>
                               </Form>

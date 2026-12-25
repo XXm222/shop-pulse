@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import sqlite3
@@ -89,11 +90,41 @@ def _now_stamp() -> str:
     return datetime.now(TIMEZONE).strftime("%Y-%m-%d %H:%M:%S")
 
 
+def _collector_local_api_secret(provider_key: str) -> dict[str, str]:
+    """Read optional API key saved via the local Collector Console (secrets.local.json)."""
+    p = Path(__file__).resolve().parents[3] / "collector" / "secrets.local.json"
+    if not p.is_file():
+        return {}
+    try:
+        raw = json.loads(p.read_text(encoding="utf-8"))
+        pair = (raw.get("api_keys") or {}).get(provider_key)
+        return pair if isinstance(pair, dict) else {}
+    except Exception:
+        return {}
+
+
+def get_provider_secret(provider_key: str) -> tuple[str, str]:
+    spec = PROVIDERS_BY_KEY.get(provider_key)
+    if not spec:
+        return "", ""
+    local_pair = _collector_local_api_secret(provider_key)
+    key_env = spec.env_keys[0] if spec.env_keys else ""
+    sec_env = spec.env_keys[1] if len(spec.env_keys) > 1 else ""
+    api_key = (os.getenv(key_env) or "").strip() or str(local_pair.get("api_key") or "").strip()
+    api_secret = (
+        (os.getenv(sec_env) or "").strip() if sec_env else ""
+    ) or str(local_pair.get("api_secret") or "").strip()
+    return api_key, api_secret
+
+
 def has_direct_credentials(provider_key: str) -> bool:
     spec = PROVIDERS_BY_KEY.get(provider_key)
     if not spec:
         return False
-    return all(bool((os.getenv(k) or "").strip()) for k in spec.env_keys)
+    api_key, api_secret = get_provider_secret(provider_key)
+    if len(spec.env_keys) >= 2:
+        return bool(api_key and api_secret)
+    return bool(api_key)
 
 
 def ensure_provider_tables(conn: sqlite3.Connection) -> None:
@@ -343,7 +374,7 @@ class TikHubAdapter:
     def __init__(self, root: Path, day: str) -> None:
         self.root = root
         self.day = day
-        self.api_key = (os.getenv("TIKHUB_API_KEY") or "").strip()
+        self.api_key, _ = get_provider_secret("tikhub")
 
     @property
     def available(self) -> bool:
@@ -411,8 +442,7 @@ class OneboundAdapter:
     def __init__(self, root: Path, day: str) -> None:
         self.root = root
         self.day = day
-        self.api_key = (os.getenv("ONEBOUND_API_KEY") or "").strip()
-        self.api_secret = (os.getenv("ONEBOUND_API_SECRET") or "").strip()
+        self.api_key, self.api_secret = get_provider_secret("onebound")
 
     @property
     def available(self) -> bool:
